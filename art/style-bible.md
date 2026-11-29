@@ -222,6 +222,7 @@ subjects:
     description: Gracie, an adult raccoon whose lower body (belly, flanks and hindquarters, down over her legs) has lighter, greyer, noticeably longer and shaggier fur than her back; a full dark eye mask with pale brows and a pale muzzle, rounded pale-rimmed ears and a ringed tail
   cora:
     description: Cora, a large Goldendoodle with an apricot-cream coat of loose, dense curls, tighter on the body and longer on the ears and face; long floppy ears hanging below the jaw, a shaggy beard and brows, dark brown eyes with a soft, patient look, a dark nose and a feathered curly tail
+    bounds: { widthM: 0.35, heightM: 0.65, depthM: 1.0 }
   bowl:
     description: a plain stainless steel pet bowl, round and shallow with a wide rolled rim, the yard's food and water bowl on the patio
     kind: prop
