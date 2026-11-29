@@ -218,6 +218,22 @@ subjects:
     description: Jimothy, a short-spined, round, hunched and chubby raccoon with a very fluffy coat and a big fluffy banded tail
   gracie:
     description: Gracie, an adult raccoon whose lower body (belly, flanks and hindquarters, down over her legs) has lighter, greyer, noticeably longer and shaggier fur than her back; a full dark eye mask with pale brows and a pale muzzle, rounded pale-rimmed ears and a ringed tail
+  cora:
+    description: Cora, a large Goldendoodle with an apricot-cream coat of loose, dense curls, tighter on the body and longer on the ears and face; long floppy ears hanging below the jaw, a shaggy beard and brows, dark brown eyes with a soft, patient look, a dark nose and a feathered curly tail
+  bowl:
+    description: a plain stainless steel pet bowl, round and shallow with a wide rolled rim, the yard's food and water bowl on the patio
+  porch-chair:
+    description: a simple outdoor porch chair, a slatted wooden seat and back on four legs, weathered and painted
+  outdoor-kitchen:
+    description: a run of outdoor kitchen base cabinets with white shaker doors and black round knobs, and a black grill top set into the counter
+  camellia:
+    description: a camellia trained as a small standard tree, a bare multi-stem woody trunk under a round, dense head of glossy dark green leaves dotted with pink-red flowers
+  fence-panel:
+    description: one panel of a head-height cedar privacy fence, vertical boards between two stained square posts with flat post caps, and a flat top rail wide enough for a raccoon to walk along
+  porch-steps:
+    description: a short flight of eight painted porch steps, light grey-beige with a textured finish, between white railings with square balusters
+  garage:
+    description: a small single-car garage with white horizontal clapboard and white trim, a grey asphalt shingle roof with moss, a paneled white garage door, a small white-framed window, and a lattice trellis with a slatted vent on the gable end
 ---
 # Raccoon World art direction
 
