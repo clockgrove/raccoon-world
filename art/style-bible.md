@@ -14,12 +14,12 @@ axes:
   shading: soft
   detailDensity: high where the eye lands, lower in the background
   texture: soft, believable surfaces; each look below sets its own texture
-  lightingKey: warm amber lantern and window light against cool blue-grey dusk and rain; a soft rim light separating each subject from the background
+  lightingKey: warm amber light from windows and the porch against cool blue-grey dusk and rain; a soft rim light separating each subject from the background
 looks:
   character:
     rendering: naturalistic
     proportions: true-to-life raccoon proportions; each character keeps the build of their identity lock
-    lightingKey: warm amber lantern and window light against cool blue-grey dusk and rain; soft rim light separating fur from the background
+    lightingKey: warm amber light from windows and the porch against cool blue-grey dusk and rain; soft rim light separating fur from the background
     realism: very high-quality naturalistic rendering like Stevie's approved turnaround; soft, believable fur and anatomy; never photographic and never painterly
     detailDensity: high on faces, masks and banded tails; medium on fur bodies
     texture: fine, soft, naturalistic fur with fur strands at every silhouette edge; no visible brushwork
