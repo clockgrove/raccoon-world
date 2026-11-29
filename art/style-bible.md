@@ -224,18 +224,32 @@ subjects:
     description: Cora, a large Goldendoodle with an apricot-cream coat of loose, dense curls, tighter on the body and longer on the ears and face; long floppy ears hanging below the jaw, a shaggy beard and brows, dark brown eyes with a soft, patient look, a dark nose and a feathered curly tail
   bowl:
     description: a plain stainless steel pet bowl, round and shallow with a wide rolled rim, the yard's food and water bowl on the patio
+    kind: prop
+    bounds: { widthM: 0.22, heightM: 0.07, depthM: 0.22 }
   porch-chair:
     description: a modern dining chair on the porch, a moulded one-piece seat and back in cognac-brown leather with stitched seams, on four thin, splayed black metal legs
+    kind: prop
+    bounds: { widthM: 0.5, heightM: 0.8, depthM: 0.55 }
   outdoor-kitchen:
     description: a run of outdoor kitchen base cabinets with white shaker doors and black round knobs, and a black grill top set into the counter
+    kind: structure
+    bounds: { widthM: 2.4, heightM: 0.9, depthM: 0.65 }
   camellia:
     description: a camellia trained as a small standard tree, a bare multi-stem woody trunk under a round, dense head of glossy dark green leaves dotted with pink-red flowers
+    kind: prop
+    bounds: { widthM: 1.2, heightM: 1.8, depthM: 1.2 }
   fence-panel:
     description: one panel of a head-height cedar privacy fence, vertical boards between two stained square posts with flat post caps, and a flat top rail wide enough for a raccoon to walk along
+    kind: structure
+    bounds: { widthM: 2.4, heightM: 1.8, depthM: 0.1 }
   porch-steps:
     description: a short flight of eight painted porch steps, light grey-beige with a textured finish, between white railings with square balusters
+    kind: structure
+    bounds: { widthM: 1.2, heightM: 1.5, depthM: 2.2 }
   garage:
     description: a small single-car garage with white horizontal clapboard and white trim, a grey asphalt shingle roof with moss, a paneled white garage door, a small white-framed window, and a lattice trellis with a slatted vent on the gable end
+    kind: structure
+    bounds: { widthM: 3.6, heightM: 4.0, depthM: 6.0 }
 ---
 # Raccoon World art direction
 
