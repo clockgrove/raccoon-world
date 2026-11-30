@@ -1,0 +1,19 @@
+{
+  "kind": "prop-3d",
+  "assetId": "outdoor-kitchen",
+  "subject": "outdoor-kitchen",
+  "bounds": {
+    "widthM": 2.4,
+    "heightM": 0.9,
+    "depthM": 0.65
+  },
+  "fields": {
+    "semantic": {
+      "role": "object",
+      "entity": "grove.outdoor-kitchen"
+    },
+    "accessibilityLabel": "a run of white outdoor kitchen cabinets with a black grill top"
+  },
+  "tier": "desktop",
+  "tierClass": "prop"
+}

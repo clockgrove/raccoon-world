@@ -1,0 +1,19 @@
+{
+  "kind": "prop-3d",
+  "assetId": "porch-steps",
+  "subject": "porch-steps",
+  "bounds": {
+    "widthM": 1.2,
+    "heightM": 1.5,
+    "depthM": 2.2
+  },
+  "fields": {
+    "semantic": {
+      "role": "object",
+      "entity": "grove.porch-steps"
+    },
+    "accessibilityLabel": "a flight of eight painted porch steps between white railings"
+  },
+  "tier": "desktop",
+  "tierClass": "prop"
+}

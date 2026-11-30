@@ -159,11 +159,15 @@ export function checkProfile(profile) {
 export function toClockgroveManifest(manifest) {
   const { digitalSourceType, ...provenance } = manifest?.provenance ?? {};
   const model = manifest?.model ?? {};
-  const clips = model.clips?.map((c) => {
-    const clip = { name: c?.name, durationMs: c?.durationMs, loop: c?.loop };
-    if (c?.generated !== undefined) clip.generated = c.generated;
-    return clip;
-  });
+  // A static prop has no clips: an empty list is its fact, not a missing value.
+  const clips =
+    model.clips === undefined && manifest?.kind === "prop-3d"
+      ? []
+      : model.clips?.map((c) => {
+          const clip = { name: c?.name, durationMs: c?.durationMs, loop: c?.loop };
+          if (c?.generated !== undefined) clip.generated = c.generated;
+          return clip;
+        });
   const output = {
     path: manifest?.source?.path,
     mediaType: manifest?.source?.mediaType,

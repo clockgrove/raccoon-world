@@ -1,0 +1,19 @@
+{
+  "kind": "prop-3d",
+  "assetId": "garage",
+  "subject": "garage",
+  "bounds": {
+    "widthM": 3.6,
+    "heightM": 4.0,
+    "depthM": 6.0
+  },
+  "fields": {
+    "semantic": {
+      "role": "object",
+      "entity": "grove.garage"
+    },
+    "accessibilityLabel": "a small white clapboard single-car garage with a mossy shingle roof"
+  },
+  "tier": "desktop",
+  "tierClass": "prop"
+}

@@ -1,0 +1,19 @@
+{
+  "kind": "prop-3d",
+  "assetId": "porch-chair",
+  "subject": "porch-chair",
+  "bounds": {
+    "widthM": 0.5,
+    "heightM": 0.8,
+    "depthM": 0.55
+  },
+  "fields": {
+    "semantic": {
+      "role": "object",
+      "entity": "grove.porch-chair"
+    },
+    "accessibilityLabel": "a cognac leather dining chair on thin black metal legs"
+  },
+  "tier": "desktop",
+  "tierClass": "prop"
+}

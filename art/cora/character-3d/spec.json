@@ -1,0 +1,33 @@
+{
+  "kind": "character-3d",
+  "assetId": "cora",
+  "subject": "cora",
+  "look": "character",
+  "gait": "quadruped",
+  "heightM": 0.65,
+  "tierClass": "character",
+  "clips": [
+    "idle",
+    "walk",
+    "sniff",
+    "eat",
+    "play",
+    "shelter"
+  ],
+  "fields": {
+    "semantic": {
+      "role": "actor",
+      "entity": "grove.cora"
+    },
+    "accessibilityLabel": "Cora, a large apricot-cream Goldendoodle with loose curls and floppy ears",
+    "characterFamily": "dog",
+    "clipSources": {
+      "walk": "generated",
+      "idle": "generated",
+      "sniff": "generated",
+      "eat": "generated",
+      "play": "generated",
+      "shelter": "generated"
+    }
+  }
+}

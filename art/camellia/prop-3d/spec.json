@@ -1,0 +1,19 @@
+{
+  "kind": "prop-3d",
+  "assetId": "camellia",
+  "subject": "camellia",
+  "bounds": {
+    "widthM": 1.2,
+    "heightM": 1.8,
+    "depthM": 1.2
+  },
+  "fields": {
+    "semantic": {
+      "role": "object",
+      "entity": "grove.camellia"
+    },
+    "accessibilityLabel": "a camellia trained as a small standard tree with pink-red flowers"
+  },
+  "tier": "desktop",
+  "tierClass": "prop"
+}

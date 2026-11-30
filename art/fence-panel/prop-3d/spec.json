@@ -1,0 +1,19 @@
+{
+  "kind": "prop-3d",
+  "assetId": "fence-panel",
+  "subject": "fence-panel",
+  "bounds": {
+    "widthM": 2.4,
+    "heightM": 1.8,
+    "depthM": 0.1
+  },
+  "fields": {
+    "semantic": {
+      "role": "object",
+      "entity": "grove.fence-panel"
+    },
+    "accessibilityLabel": "a head-height cedar privacy fence panel between two posts"
+  },
+  "tier": "desktop",
+  "tierClass": "prop"
+}

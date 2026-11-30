@@ -1,0 +1,19 @@
+{
+  "kind": "prop-3d",
+  "assetId": "bowl",
+  "subject": "bowl",
+  "bounds": {
+    "widthM": 0.22,
+    "heightM": 0.07,
+    "depthM": 0.22
+  },
+  "fields": {
+    "semantic": {
+      "role": "object",
+      "entity": "grove.bowl"
+    },
+    "accessibilityLabel": "a stainless steel pet bowl"
+  },
+  "tier": "desktop",
+  "tierClass": "prop"
+}
