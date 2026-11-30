@@ -6,7 +6,9 @@ world: Raccoon World
 preset: cozy-storybook
 axes:
   rendering: painterly
-  realism: high-quality illustrated realism, never photographic and never cartoon-flat; characters are naturalistic and the environment a touch painterly (see looks)
+  realism: high-quality illustrated realism, never photographic and never
+    cartoon-flat; characters are naturalistic and the environment a touch
+    painterly (see looks)
   proportions: true to life; each subject keeps the build and scale of its references
   outline:
     weight: none
@@ -14,23 +16,35 @@ axes:
   shading: soft
   detailDensity: high where the eye lands, lower in the background
   texture: soft, believable surfaces; each look below sets its own texture
-  lightingKey: warm amber light from windows and the porch against cool blue-grey dusk and rain; a soft rim light separating each subject from the background
+  lightingKey: warm amber light from windows and the porch against cool blue-grey
+    dusk and rain; a soft rim light separating each subject from the background
 looks:
   character:
     rendering: naturalistic
-    proportions: true-to-life raccoon proportions; each character keeps the build of their identity lock
-    lightingKey: warm amber light from windows and the porch against cool blue-grey dusk and rain; soft rim light separating fur from the background
-    realism: very high-quality naturalistic rendering like Stevie's approved turnaround; soft, believable fur and anatomy; never photographic and never painterly
+    proportions: true-to-life raccoon proportions; each character keeps the build of
+      their identity lock
+    lightingKey: warm amber light from windows and the porch against cool blue-grey
+      dusk and rain; soft rim light separating fur from the background
+    realism: very high-quality naturalistic rendering like Stevie's approved
+      turnaround; soft, believable fur and anatomy; never photographic and never
+      painterly
     detailDensity: high on faces, masks and banded tails; medium on fur bodies
-    texture: fine, soft, naturalistic fur with fur strands at every silhouette edge; no visible brushwork
+    texture: fine, soft, naturalistic fur with fur strands at every silhouette edge;
+      no visible brushwork
   environment:
     rendering: painterly
-    realism: painterly and deliberately less photorealistic than the cast, so the backyard never competes with the characters; believable materials
+    realism: painterly and deliberately less photorealistic than the cast, so the
+      backyard never competes with the characters; believable materials
     detailDensity: medium on the house, porch, path and props; lower on background foliage
     texture: soft visible brushwork; a wet sheen on stone and wood
 tone:
   audience: all-ages
-  moodRange: [cosy, curious, calm, playful, rainy]
+  moodRange:
+    - cosy
+    - curious
+    - calm
+    - playful
+    - rainy
   contentLimits:
     - no graphic violence or injury
     - no sexual content
@@ -65,15 +79,18 @@ anchors:
       subject: jimothy
       look: character
     - path: ../references/gracie/gracie-lounging.png
-      role: owner's photo, likeness reference only (not the look); her long pale grey lower-body fur
+      role: owner's photo, likeness reference only (not the look); her long pale grey
+        lower-body fur
       subject: gracie
       look: character
     - path: ../references/gracie/gracie-ice-cube.png
-      role: owner's photo, likeness reference only (not the look); hand-like paws with dark palms and soles, ringed tail
+      role: owner's photo, likeness reference only (not the look); hand-like paws with
+        dark palms and soles, ringed tail
       subject: gracie
       look: character
     - path: ../references/gracie/gracie-sleeping.png
-      role: owner's photo, likeness reference only (not the look); rest pose, side-lying with her head tucked onto her front paws
+      role: owner's photo, likeness reference only (not the look); rest pose,
+        side-lying with her head tucked onto her front paws
       subject: gracie
       look: character
     - path: ../references/gracie/turnaround-three-quarter.png
@@ -92,6 +109,156 @@ anchors:
       role: approved turnaround (Kirk, 2026-11-11), back view
       subject: gracie
       look: character
+    - path: turnarounds/cora/front.png
+      role: turnaround front
+      subject: cora
+      view: front
+      license: LicenseRef-openai-api
+    - path: turnarounds/cora/three-quarter.png
+      role: turnaround three-quarter
+      subject: cora
+      view: three-quarter
+      license: LicenseRef-openai-api
+    - path: turnarounds/cora/side.png
+      role: turnaround side
+      subject: cora
+      view: left
+      license: LicenseRef-openai-api
+    - path: turnarounds/cora/back.png
+      role: turnaround back
+      subject: cora
+      view: back
+      license: LicenseRef-openai-api
+    - path: turnarounds/garage/front.png
+      role: turnaround front
+      subject: garage
+      view: front
+      license: LicenseRef-openai-api
+    - path: turnarounds/garage/three-quarter.png
+      role: turnaround three-quarter
+      subject: garage
+      view: three-quarter
+      license: LicenseRef-openai-api
+    - path: turnarounds/garage/side.png
+      role: turnaround side
+      subject: garage
+      view: left
+      license: LicenseRef-openai-api
+    - path: turnarounds/garage/back.png
+      role: turnaround back
+      subject: garage
+      view: back
+      license: LicenseRef-openai-api
+    - path: turnarounds/fence-panel/front.png
+      role: turnaround front
+      subject: fence-panel
+      view: front
+      license: LicenseRef-openai-api
+    - path: turnarounds/fence-panel/three-quarter.png
+      role: turnaround three-quarter
+      subject: fence-panel
+      view: three-quarter
+      license: LicenseRef-openai-api
+    - path: turnarounds/fence-panel/back.png
+      role: turnaround back
+      subject: fence-panel
+      view: back
+      license: LicenseRef-openai-api
+    - path: turnarounds/porch-chair/front.png
+      role: turnaround front
+      subject: porch-chair
+      view: front
+      license: LicenseRef-openai-api
+    - path: turnarounds/porch-chair/three-quarter.png
+      role: turnaround three-quarter
+      subject: porch-chair
+      view: three-quarter
+      license: LicenseRef-openai-api
+    - path: turnarounds/porch-chair/side.png
+      role: turnaround side
+      subject: porch-chair
+      view: left
+      license: LicenseRef-openai-api
+    - path: turnarounds/porch-chair/back.png
+      role: turnaround back
+      subject: porch-chair
+      view: back
+      license: LicenseRef-openai-api
+    - path: turnarounds/camellia/front.png
+      role: turnaround front
+      subject: camellia
+      view: front
+      license: LicenseRef-openai-api
+    - path: turnarounds/camellia/three-quarter.png
+      role: turnaround three-quarter
+      subject: camellia
+      view: three-quarter
+      license: LicenseRef-openai-api
+    - path: turnarounds/camellia/side.png
+      role: turnaround side
+      subject: camellia
+      view: left
+      license: LicenseRef-openai-api
+    - path: turnarounds/camellia/back.png
+      role: turnaround back
+      subject: camellia
+      view: back
+      license: LicenseRef-openai-api
+    - path: turnarounds/bowl/front.png
+      role: turnaround front
+      subject: bowl
+      view: front
+      license: LicenseRef-openai-api
+    - path: turnarounds/bowl/three-quarter.png
+      role: turnaround three-quarter
+      subject: bowl
+      view: three-quarter
+      license: LicenseRef-openai-api
+    - path: turnarounds/bowl/side.png
+      role: turnaround side
+      subject: bowl
+      view: left
+      license: LicenseRef-openai-api
+    - path: turnarounds/bowl/back.png
+      role: turnaround back
+      subject: bowl
+      view: back
+      license: LicenseRef-openai-api
+    - path: turnarounds/porch-steps/front.png
+      role: turnaround front
+      subject: porch-steps
+      view: front
+      license: LicenseRef-openai-api
+    - path: turnarounds/porch-steps/three-quarter.png
+      role: turnaround three-quarter
+      subject: porch-steps
+      view: three-quarter
+      license: LicenseRef-openai-api
+    - path: turnarounds/porch-steps/side.png
+      role: turnaround side
+      subject: porch-steps
+      view: left
+      license: LicenseRef-openai-api
+    - path: turnarounds/porch-steps/back.png
+      role: turnaround back
+      subject: porch-steps
+      view: back
+      license: LicenseRef-openai-api
+    - path: turnarounds/outdoor-kitchen/front.png
+      role: turnaround front
+      subject: outdoor-kitchen
+      view: front
+      license: LicenseRef-openai-api
+    - path: turnarounds/outdoor-kitchen/three-quarter.png
+      role: turnaround three-quarter
+      subject: outdoor-kitchen
+      view: three-quarter
+      license: LicenseRef-openai-api
+    - path: turnarounds/outdoor-kitchen/back.png
+      role: turnaround back
+      subject: outdoor-kitchen
+      view: back
+      license: LicenseRef-openai-api
   negative:
     - path: ../references/stevie/77-3d/preview-fal-three-quarter-bind.png
       role: unapproved 3D spike render; not the look
@@ -110,35 +277,113 @@ tokens:
   palette:
     $type: color
     night-ink:
-      $value: { colorSpace: srgb, components: [0.11, 0.106, 0.122], hex: "#1c1b1f" }
+      $value:
+        colorSpace: srgb
+        components:
+          - 0.11
+          - 0.106
+          - 0.122
+        hex: "#1c1b1f"
     raccoon-grey:
-      $value: { colorSpace: srgb, components: [0.42, 0.4, 0.384], hex: "#6b6662" }
+      $value:
+        colorSpace: srgb
+        components:
+          - 0.42
+          - 0.4
+          - 0.384
+        hex: "#6b6662"
     mask-black:
-      $value: { colorSpace: srgb, components: [0.157, 0.137, 0.137], hex: "#282323" }
+      $value:
+        colorSpace: srgb
+        components:
+          - 0.157
+          - 0.137
+          - 0.137
+        hex: "#282323"
     muzzle-cream:
-      $value: { colorSpace: srgb, components: [0.886, 0.843, 0.761], hex: "#e2d7c2" }
+      $value:
+        colorSpace: srgb
+        components:
+          - 0.886
+          - 0.843
+          - 0.761
+        hex: "#e2d7c2"
     tail-tan:
-      $value: { colorSpace: srgb, components: [0.682, 0.588, 0.459], hex: "#ae9675" }
+      $value:
+        colorSpace: srgb
+        components:
+          - 0.682
+          - 0.588
+          - 0.459
+        hex: "#ae9675"
     lantern-amber:
-      $value: { colorSpace: srgb, components: [0.949, 0.639, 0.282], hex: "#f2a348" }
+      $value:
+        colorSpace: srgb
+        components:
+          - 0.949
+          - 0.639
+          - 0.282
+        hex: "#f2a348"
     cedar-brown:
-      $value: { colorSpace: srgb, components: [0.369, 0.239, 0.157], hex: "#5e3d28" }
+      $value:
+        colorSpace: srgb
+        components:
+          - 0.369
+          - 0.239
+          - 0.157
+        hex: "#5e3d28"
     moss-green:
-      $value: { colorSpace: srgb, components: [0.333, 0.408, 0.212], hex: "#556836" }
+      $value:
+        colorSpace: srgb
+        components:
+          - 0.333
+          - 0.408
+          - 0.212
+        hex: "#556836"
     wet-slate:
-      $value: { colorSpace: srgb, components: [0.373, 0.42, 0.459], hex: "#5f6b75" }
+      $value:
+        colorSpace: srgb
+        components:
+          - 0.373
+          - 0.42
+          - 0.459
+        hex: "#5f6b75"
     rain-blue:
-      $value: { colorSpace: srgb, components: [0.494, 0.588, 0.663], hex: "#7e96a9" }
+      $value:
+        colorSpace: srgb
+        components:
+          - 0.494
+          - 0.588
+          - 0.663
+        hex: "#7e96a9"
   light:
     $type: color
-    $value: { colorSpace: srgb, components: [1, 0.808, 0.533], hex: "#ffce88" }
+    $value:
+      colorSpace: srgb
+      components:
+        - 1
+        - 0.808
+        - 0.533
+      hex: "#ffce88"
   rim:
     $type: color
-    $value: { colorSpace: srgb, components: [0.729, 0.812, 0.878], hex: "#bacfe0" }
+    $value:
+      colorSpace: srgb
+      components:
+        - 0.729
+        - 0.812
+        - 0.878
+      hex: "#bacfe0"
   fog:
     colour:
       $type: color
-      $value: { colorSpace: srgb, components: [0.384, 0.443, 0.494], hex: "#62717e" }
+      $value:
+        colorSpace: srgb
+        components:
+          - 0.384
+          - 0.443
+          - 0.494
+        hex: "#62717e"
     density:
       $type: number
       $value: 0.15
@@ -146,11 +391,19 @@ tokens:
     $type: color
     $value: "{palette.night-ink}"
   valueRange:
-    min: { $type: number, $value: 0.06 }
-    max: { $type: number, $value: 0.92 }
+    min:
+      $type: number
+      $value: 0.06
+    max:
+      $type: number
+      $value: 0.92
   saturation:
-    min: { $type: number, $value: 0.15 }
-    max: { $type: number, $value: 0.7 }
+    min:
+      $type: number
+      $value: 0.15
+    max:
+      $type: number
+      $value: 0.7
   lighting:
     warmKey:
       $type: color
@@ -162,8 +415,15 @@ tokens:
       $type: number
       $value: 2.5
 adjustable:
-  mood: [cosy, curious, calm, playful, rainy]
-  saturation: { min: 0.2, max: 0.65 }
+  mood:
+    - cosy
+    - curious
+    - calm
+    - playful
+    - rainy
+  saturation:
+    min: 0.2
+    max: 0.65
 identities:
   stevie:
     version: "3"
@@ -174,26 +434,39 @@ identities:
       - ../references/stevie/turnaround-side.png
       - ../references/stevie/turnaround-back.png
     signatureFeatures:
-      - stocky, rounded adult raccoon on short legs, with a rounded, gently arched back
+      - stocky, rounded adult raccoon on short legs, with a rounded, gently
+        arched back
       - grey-brown coat with a darker, streaked back and a warm tan underside
       - dark brown-black eye mask with cream brows and a cream muzzle
       - rounded ears with pale rims
       - full tail ringed with dark bands on tan, dark tip
       - dark brown lower legs and hand-like paws
-    proportions: compact, rounded body on short legs with a gently arched back; stocky rather than lean; a sleeker, less fluffy coat than Jimothy
-    palette: ["#6b6662", "#282323", "#e2d7c2", "#ae9675", "#3a3330"]
+    proportions: compact, rounded body on short legs with a gently arched back;
+      stocky rather than lean; a sleeker, less fluffy coat than Jimothy
+    palette:
+      - "#6b6662"
+      - "#282323"
+      - "#e2d7c2"
+      - "#ae9675"
+      - "#3a3330"
   jimothy:
     version: "1"
     approved: true
     turnaround: ../references/jimothy/sheet-cell-03.png
-    references: [../references/jimothy/jimothy-peanut-painted.png]
+    references:
+      - ../references/jimothy/jimothy-peanut-painted.png
     signatureFeatures:
       - short-spined, round, hunched raccoon
       - very fluffy coat with a warm brown cast
       - big fluffy tail with broad dark and tan bands
       - dark eye mask, cream brows and muzzle, bright round eyes
     proportions: short spine, round chubby body carried low, short legs, big tail
-    palette: ["#5c5049", "#282323", "#e2d7c2", "#9c8064", "#3a3330"]
+    palette:
+      - "#5c5049"
+      - "#282323"
+      - "#e2d7c2"
+      - "#9c8064"
+      - "#3a3330"
   gracie:
     version: "1"
     approved: true
@@ -203,54 +476,299 @@ identities:
       - ../references/gracie/turnaround-side.png
       - ../references/gracie/turnaround-back.png
     signatureFeatures:
-      - lower body (belly, flanks and hindquarters, down over her legs) lighter, greyer, noticeably longer and shaggier than her back
+      - lower body (belly, flanks and hindquarters, down over her legs) lighter,
+        greyer, noticeably longer and shaggier than her back
       - shorter, darker grey-brown fur on her back
       - full dark eye mask with pale brows and a pale muzzle
       - rounded ears with pale rims
       - ringed tail with dark and tan bands, dark tip
-      - long-fingered hand-like front paws with dark palms; plantigrade hind feet with dark soles and pale fur over the top
-    proportions: true-to-life adult raccoon on all fours, back gently arched; her shaggy lower-body fur makes her look full and fluffy below a sleeker back
-    palette: ["#6b6559", "#b3ab9e", "#282323", "#e2d7c2", "#ae9675"]
+      - long-fingered hand-like front paws with dark palms; plantigrade hind
+        feet with dark soles and pale fur over the top
+    proportions: true-to-life adult raccoon on all fours, back gently arched; her
+      shaggy lower-body fur makes her look full and fluffy below a sleeker back
+    palette:
+      - "#6b6559"
+      - "#b3ab9e"
+      - "#282323"
+      - "#e2d7c2"
+      - "#ae9675"
+  cora:
+    version: r-380eb00ec50e6501/c1
+    approved: true
+    turnaround: turnarounds/cora/three-quarter.png
+    references:
+      - turnarounds/cora/front.png
+      - turnarounds/cora/side.png
+      - turnarounds/cora/back.png
+    signatureFeatures:
+      - Cora, a large Goldendoodle with an apricot-cream coat of loose, dense
+        curls, tighter on the body and longer on the ears and face; long floppy
+        ears hanging below the jaw, a shaggy beard and brows, dark brown eyes
+        with a soft, patient look, a dark nose and a feathered curly tail
+    proportions: true to life; each subject keeps the build and scale of its references
+    palette:
+      - "#1c1b1f"
+      - "#6b6662"
+      - "#282323"
+      - "#e2d7c2"
+      - "#ae9675"
+      - "#f2a348"
+      - "#5e3d28"
+      - "#556836"
+      - "#5f6b75"
+      - "#7e96a9"
+  garage:
+    version: r-c216d5270174d411/c1
+    approved: true
+    turnaround: turnarounds/garage/three-quarter.png
+    references:
+      - turnarounds/garage/front.png
+      - turnarounds/garage/side.png
+      - turnarounds/garage/back.png
+    signatureFeatures:
+      - a small single-car garage with white horizontal clapboard and white
+        trim, a grey asphalt shingle roof with moss, a paneled white garage
+        door, a small white-framed window, and a lattice trellis with a slatted
+        vent on the gable end
+    proportions: true to life; each subject keeps the build and scale of its references
+    palette:
+      - "#1c1b1f"
+      - "#6b6662"
+      - "#282323"
+      - "#e2d7c2"
+      - "#ae9675"
+      - "#f2a348"
+      - "#5e3d28"
+      - "#556836"
+      - "#5f6b75"
+      - "#7e96a9"
+  fence-panel:
+    version: r-2ec2a2cc9e9851aa/c1
+    approved: true
+    turnaround: turnarounds/fence-panel/three-quarter.png
+    references:
+      - turnarounds/fence-panel/front.png
+      - turnarounds/fence-panel/back.png
+    signatureFeatures:
+      - one panel of a head-height cedar privacy fence, vertical boards between
+        two stained square posts with flat post caps, and a flat top rail wide
+        enough for a raccoon to walk along
+    proportions: true to life; each subject keeps the build and scale of its references
+    palette:
+      - "#1c1b1f"
+      - "#6b6662"
+      - "#282323"
+      - "#e2d7c2"
+      - "#ae9675"
+      - "#f2a348"
+      - "#5e3d28"
+      - "#556836"
+      - "#5f6b75"
+      - "#7e96a9"
+  porch-chair:
+    version: r-a16c91161efc046f/c1
+    approved: true
+    turnaround: turnarounds/porch-chair/three-quarter.png
+    references:
+      - turnarounds/porch-chair/front.png
+      - turnarounds/porch-chair/side.png
+      - turnarounds/porch-chair/back.png
+    signatureFeatures:
+      - a modern dining chair on the porch, a moulded one-piece seat and back in
+        cognac-brown leather with stitched seams, on four thin, splayed black
+        metal legs
+    proportions: true to life; each subject keeps the build and scale of its references
+    palette:
+      - "#1c1b1f"
+      - "#6b6662"
+      - "#282323"
+      - "#e2d7c2"
+      - "#ae9675"
+      - "#f2a348"
+      - "#5e3d28"
+      - "#556836"
+      - "#5f6b75"
+      - "#7e96a9"
+  camellia:
+    version: r-6a576305a0ea2e40/c1
+    approved: true
+    turnaround: turnarounds/camellia/three-quarter.png
+    references:
+      - turnarounds/camellia/front.png
+      - turnarounds/camellia/side.png
+      - turnarounds/camellia/back.png
+    signatureFeatures:
+      - a camellia trained as a small standard tree, a bare multi-stem woody
+        trunk under a round, dense head of glossy dark green leaves dotted with
+        pink-red flowers
+    proportions: true to life; each subject keeps the build and scale of its references
+    palette:
+      - "#1c1b1f"
+      - "#6b6662"
+      - "#282323"
+      - "#e2d7c2"
+      - "#ae9675"
+      - "#f2a348"
+      - "#5e3d28"
+      - "#556836"
+      - "#5f6b75"
+      - "#7e96a9"
+  bowl:
+    version: r-bb2d99cc109e6c4f/c3
+    approved: true
+    turnaround: turnarounds/bowl/three-quarter.png
+    references:
+      - turnarounds/bowl/front.png
+      - turnarounds/bowl/side.png
+      - turnarounds/bowl/back.png
+    signatureFeatures:
+      - a plain stainless steel pet bowl, round and shallow with a wide rolled
+        rim, the yard's food and water bowl on the patio
+    proportions: true to life; each subject keeps the build and scale of its references
+    palette:
+      - "#1c1b1f"
+      - "#6b6662"
+      - "#282323"
+      - "#e2d7c2"
+      - "#ae9675"
+      - "#f2a348"
+      - "#5e3d28"
+      - "#556836"
+      - "#5f6b75"
+      - "#7e96a9"
+  porch-steps:
+    version: r-9ade3af9bcced962/c3
+    approved: true
+    turnaround: turnarounds/porch-steps/three-quarter.png
+    references:
+      - turnarounds/porch-steps/front.png
+      - turnarounds/porch-steps/side.png
+      - turnarounds/porch-steps/back.png
+    signatureFeatures:
+      - a short flight of eight painted porch steps, light grey-beige with a
+        textured finish, between white railings with square balusters
+    proportions: true to life; each subject keeps the build and scale of its references
+    palette:
+      - "#1c1b1f"
+      - "#6b6662"
+      - "#282323"
+      - "#e2d7c2"
+      - "#ae9675"
+      - "#f2a348"
+      - "#5e3d28"
+      - "#556836"
+      - "#5f6b75"
+      - "#7e96a9"
+  outdoor-kitchen:
+    version: r-975f1e462ccaef36/c3
+    approved: true
+    turnaround: turnarounds/outdoor-kitchen/three-quarter.png
+    references:
+      - turnarounds/outdoor-kitchen/front.png
+      - turnarounds/outdoor-kitchen/back.png
+    signatureFeatures:
+      - a run of outdoor kitchen base cabinets with white shaker doors and black
+        round knobs, and a black grill top set into the counter
+    proportions: true to life; each subject keeps the build and scale of its references
+    palette:
+      - "#1c1b1f"
+      - "#6b6662"
+      - "#282323"
+      - "#e2d7c2"
+      - "#ae9675"
+      - "#f2a348"
+      - "#5e3d28"
+      - "#556836"
+      - "#5f6b75"
+      - "#7e96a9"
 perspective: ../docs/design/reference/raccoon-world-reference.png
-perspectiveDescription: high three-quarter isometric view from above, the camera looking down on the yard at roughly 30 to 35 degrees, ground plane receding to the upper right
+perspectiveDescription: high three-quarter isometric view from above, the camera
+  looking down on the yard at roughly 30 to 35 degrees, ground plane receding to
+  the upper right
 subjects:
   stevie:
-    description: Stevie, a stocky, rounded adult raccoon on short legs, grey-brown with a darker streaked back and a warm tan underside, dark legs and paws, a dark eye mask, cream muzzle and brows, rounded pale-rimmed ears and a full ringed tail with a dark tip
+    description: Stevie, a stocky, rounded adult raccoon on short legs, grey-brown
+      with a darker streaked back and a warm tan underside, dark legs and paws,
+      a dark eye mask, cream muzzle and brows, rounded pale-rimmed ears and a
+      full ringed tail with a dark tip
   jimothy:
-    description: Jimothy, a short-spined, round, hunched and chubby raccoon with a very fluffy coat and a big fluffy banded tail
+    description: Jimothy, a short-spined, round, hunched and chubby raccoon with a
+      very fluffy coat and a big fluffy banded tail
   gracie:
-    description: Gracie, an adult raccoon whose lower body (belly, flanks and hindquarters, down over her legs) has lighter, greyer, noticeably longer and shaggier fur than her back; a full dark eye mask with pale brows and a pale muzzle, rounded pale-rimmed ears and a ringed tail
+    description: Gracie, an adult raccoon whose lower body (belly, flanks and
+      hindquarters, down over her legs) has lighter, greyer, noticeably longer
+      and shaggier fur than her back; a full dark eye mask with pale brows and a
+      pale muzzle, rounded pale-rimmed ears and a ringed tail
   cora:
-    description: Cora, a large Goldendoodle with an apricot-cream coat of loose, dense curls, tighter on the body and longer on the ears and face; long floppy ears hanging below the jaw, a shaggy beard and brows, dark brown eyes with a soft, patient look, a dark nose and a feathered curly tail
-    bounds: { widthM: 0.35, heightM: 0.65, depthM: 1.0 }
+    description: Cora, a large Goldendoodle with an apricot-cream coat of loose,
+      dense curls, tighter on the body and longer on the ears and face; long
+      floppy ears hanging below the jaw, a shaggy beard and brows, dark brown
+      eyes with a soft, patient look, a dark nose and a feathered curly tail
+    bounds:
+      widthM: 0.35
+      heightM: 0.65
+      depthM: 1
   bowl:
-    description: a plain stainless steel pet bowl, round and shallow with a wide rolled rim, the yard's food and water bowl on the patio
+    description: a plain stainless steel pet bowl, round and shallow with a wide
+      rolled rim, the yard's food and water bowl on the patio
     kind: prop
-    bounds: { widthM: 0.22, heightM: 0.07, depthM: 0.22 }
+    bounds:
+      widthM: 0.22
+      heightM: 0.07
+      depthM: 0.22
   porch-chair:
-    description: a modern dining chair on the porch, a moulded one-piece seat and back in cognac-brown leather with stitched seams, on four thin, splayed black metal legs
+    description: a modern dining chair on the porch, a moulded one-piece seat and
+      back in cognac-brown leather with stitched seams, on four thin, splayed
+      black metal legs
     kind: prop
-    bounds: { widthM: 0.5, heightM: 0.8, depthM: 0.55 }
+    bounds:
+      widthM: 0.5
+      heightM: 0.8
+      depthM: 0.55
   outdoor-kitchen:
-    description: a run of outdoor kitchen base cabinets with white shaker doors and black round knobs, and a black grill top set into the counter
+    description: a run of outdoor kitchen base cabinets with white shaker doors and
+      black round knobs, and a black grill top set into the counter
     kind: structure
-    bounds: { widthM: 2.4, heightM: 0.9, depthM: 0.65 }
+    bounds:
+      widthM: 2.4
+      heightM: 0.9
+      depthM: 0.65
   camellia:
-    description: a camellia trained as a small standard tree, a bare multi-stem woody trunk under a round, dense head of glossy dark green leaves dotted with pink-red flowers
+    description: a camellia trained as a small standard tree, a bare multi-stem
+      woody trunk under a round, dense head of glossy dark green leaves dotted
+      with pink-red flowers
     kind: prop
-    bounds: { widthM: 1.2, heightM: 1.8, depthM: 1.2 }
+    bounds:
+      widthM: 1.2
+      heightM: 1.8
+      depthM: 1.2
   fence-panel:
-    description: one panel of a head-height cedar privacy fence, vertical boards between two stained square posts with flat post caps, and a flat top rail wide enough for a raccoon to walk along
+    description: one panel of a head-height cedar privacy fence, vertical boards
+      between two stained square posts with flat post caps, and a flat top rail
+      wide enough for a raccoon to walk along
     kind: structure
-    bounds: { widthM: 2.4, heightM: 1.8, depthM: 0.1 }
+    bounds:
+      widthM: 2.4
+      heightM: 1.8
+      depthM: 0.1
   porch-steps:
-    description: a short flight of eight painted porch steps, light grey-beige with a textured finish, between white railings with square balusters
+    description: a short flight of eight painted porch steps, light grey-beige with
+      a textured finish, between white railings with square balusters
     kind: structure
-    bounds: { widthM: 1.2, heightM: 1.5, depthM: 2.2 }
+    bounds:
+      widthM: 1.2
+      heightM: 1.5
+      depthM: 2.2
   garage:
-    description: a small single-car garage with white horizontal clapboard and white trim, a grey asphalt shingle roof with moss, a paneled white garage door, a small white-framed window, and a lattice trellis with a slatted vent on the gable end
+    description: a small single-car garage with white horizontal clapboard and white
+      trim, a grey asphalt shingle roof with moss, a paneled white garage door,
+      a small white-framed window, and a lattice trellis with a slatted vent on
+      the gable end
     kind: structure
-    bounds: { widthM: 3.6, heightM: 4.0, depthM: 6.0 }
+    bounds:
+      widthM: 3.6
+      heightM: 4
+      depthM: 6
 ---
 # Raccoon World art direction
 
