@@ -7,6 +7,10 @@ Raccoon World is a public repository: one world built on the Clockgrove platform
 - Never commit secrets, credentials, tokens, personal data or anything private. Model keys come from the environment.
 - If a task seems to need something private, stop and ask in the issue.
 
+## Issues
+
+- File every issue with Pendulum's `pendulum-file` skill (`pendulum file-issue`): it sets the native issue type (`Feature`, `Task` or `Bug`) and exactly one of `P0`, `P1`, `P2`, refuses an issue without both and verifies both once filed ([CONTRIBUTING.md](CONTRIBUTING.md)).
+
 ## Scope
 
 - **World-specific only.** Engine, runtime, contract and tool changes belong in [clockgrove/clockgrove](https://github.com/clockgrove/clockgrove) or [clockgrove/assetgrove](https://github.com/clockgrove/assetgrove), not here. If world content needs a platform change, open an issue there.
