@@ -27,41 +27,28 @@ What's here:
 
 ## Checking the pack against Clockgrove
 
-Raccoon World uses Clockgrove from a source checkout at one pinned commit, with no npm packages. The commit is in [`CLOCKGROVE_COMMIT`](CLOCKGROVE_COMMIT), and nowhere else. CI's required `ci` check, Pendulum's validation and a local run all use [`scripts/clockgrove.sh`](scripts/clockgrove.sh), which runs Clockgrove's [external world-pack check](https://github.com/clockgrove/clockgrove/blob/main/packages/simulator/docs/conformance.md#external-worlds-from-a-pinned-checkout) on `worlds/raccoons` with the manifests in `assets/manifests`.
+Raccoon World uses Clockgrove the way any third party does: from published npm packages at exact versions in [`package.json`](package.json) and [`pnpm-lock.yaml`](pnpm-lock.yaml), never from an engine checkout. The world-pack check comes from [`clockgrove`](https://www.npmjs.com/package/clockgrove), Clockgrove's world toolchain, with the `wrangler` version it requires for its Node-and-workerd comparison. CI's required `ci` check, Pendulum's validation and a local run all run the same command.
 
-Run it locally with the Node.js version the pinned commit names in its `package.json` `engines` and Corepack:
-
-```sh
-bash scripts/clockgrove.sh check
-```
-
-The first run clones the pinned commit into `.clockgrove/` in this repository, which Git ignores (set `CLOCKGROVE_DIR` to use another directory), and installs its locked dependencies with lifecycle scripts off. Later runs reuse that checkout. It sits in the repository, not your home directory, so it also works in sandboxes that may write only the clone, like Pendulum's local mode. pnpm is the version Clockgrove pins in `packageManager`, through Corepack; where Corepack can't fetch it, the script uses the pnpm on your `PATH` and says so. A golden mismatch writes `<scenario>.actual.json` beside the golden for review; Git ignores it.
-
-To move the pin:
-
-1. Put the new full Clockgrove commit in `CLOCKGROVE_COMMIT`.
-2. If that commit pins a different Node.js, update `node-version` in `.github/workflows/ci.yml` and `PENDULUM_NODE_VERSION` in `.github/workflows/pendulum.yml` to match. The script stops with a message when they differ.
-3. Run `bash scripts/clockgrove.sh check`. If a golden differs, review its `.actual.json` and replace the golden only when the new behaviour is intended.
-4. Open a PR; its `ci` check proves the pack against the new commit. Only a maintainer's PR moves the pin: `CLOCKGROVE_COMMIT` is a Pendulum protected path, so a Pendulum worker can't change it.
-
-## Visual qualification
-
-[`scripts/qualify.sh`](scripts/qualify.sh) runs Clockgrove's Wave 4 checks on this world, on the same pinned commit (#13):
+From a fresh clone, with only Node.js 24.21.0 (as in [`mise.toml`](mise.toml)) and pnpm installed (`corepack enable` gives you the `packageManager` version):
 
 ```sh
-bash scripts/qualify.sh assets    # Clockgrove's asset deploy gate: licence, provenance, review, reviewed atlas, licence report, golden scene
-bash scripts/qualify.sh capture   # the golden states at 1536×864, 1280×720 and 390×844 on WebGPU and WebGL2, into tests/visual
-bash scripts/qualify.sh journey   # the S6 browser journey (tests/journey): boot, rain, puddles, Stevie moves, the feed, Why
+pnpm install
+pnpm check
 ```
 
-`assets` runs in CI's required `ci` job. `capture` and `journey` run in the `visual` job, which uploads the captures. They need Clockgrove's PostgreSQL, pgvector and browser toolchain. [tests/visual/README.md](tests/visual/README.md) covers the captures, their approval and the composition review.
+`pnpm check` ([`scripts/check-world.mjs`](scripts/check-world.mjs)) runs `clockgrove pack check --pack worlds/raccoons`, which validates and builds the pack and runs every scenario in Node and in real workerd against its golden, then checks `worlds/raccoons/presentation.json` against the manifests in `assets/manifests`: the published check leaves asset files to the world ([docs/adr/presentation-binding-check.md](docs/adr/presentation-binding-check.md)). A golden mismatch writes `<scenario>.actual.json` beside the golden for review; Git ignores it.
+
+`pnpm slice` draws the 3D visual ceiling's and the quality lab's journeys on a software GPU (it installs Playwright's Chromium when missing); CI runs it in the merge queue.
+
+### Moving to a new Clockgrove version
+
+Dependabot opens a pull request when a new `clockgrove` (or any other npm dependency here) is published, like for any other dependency. Its `ci` check runs `pnpm check` on the new version. If a golden or a scenario assertion differs, review the `.actual.json` and update the pack in that pull request only when the new behaviour is intended. To move by hand: `pnpm add --save-exact --save-dev clockgrove@<version>`, then `pnpm check`.
 
 ## Making art with Assetgrove
 
-Art is generated with Assetgrove from a source checkout at the commit in [`ASSETGROVE_COMMIT`](ASSETGROVE_COMMIT), never from npm. [`scripts/assetgrove.sh`](scripts/assetgrove.sh) fetches it into `.assetgrove-src/` (ignored) and runs it. Check the art direction, the target profile against Clockgrove's validator, each family's run forecast and the offline end-to-end proof, with no key and no spend:
+Art is generated with Assetgrove from a source checkout at the commit in [`ASSETGROVE_COMMIT`](ASSETGROVE_COMMIT), never from npm. [`scripts/assetgrove.sh`](scripts/assetgrove.sh) fetches it into `.assetgrove-src/` (ignored) and runs it. Check the art direction, the target profile, each family's run forecast and the offline end-to-end proof, with no key and no spend:
 
 ```sh
-bash scripts/clockgrove.sh fetch
 bash scripts/assetgrove.sh check
 ```
 
