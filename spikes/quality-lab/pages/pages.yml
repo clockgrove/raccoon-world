@@ -35,8 +35,8 @@ jobs:
           node-version: 24.21.0
           package-manager-cache: false
 
-      - name: Fetch and install the pinned Clockgrove (its Three.js and Vite build the page)
-        run: bash scripts/clockgrove.sh fetch
+      - name: Install the root dependencies (Three.js and Vite build the page)
+        run: corepack pnpm install --frozen-lockfile
 
       - name: Build the quality lab as a static site
         run: node spikes/quality-lab/scripts/serve.mjs build --out _site/quality-lab
