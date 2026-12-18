@@ -110,7 +110,7 @@ bash scripts/assetgrove.sh run write-families \
   --import .assetgrove/imports/<import> --target . --json
 ```
 
-The owner runs or confirms this step. `write-families` and `pick` need a person's confirmation, as a paid run does: in an agent's shell they stop with exit 8 until the owner runs `assetgrove confirm <id>`. The profile's validator (`node art/tools/fringe.mjs --manifest {{manifest}}`, and `node art/tools/model3d.mjs validate {{manifest}}` for 3D) runs only once the owner has approved that exact command. The approval is a hash of the argv, the working directory relative to the repository and the bytes of `scripts/validate-asset.sh` (or `art/tools/model3d.mjs`). The first run stops with exit 8, `error.confirmation.id` holds the hash, and `assetgrove confirm <hash>` approves it. Approve again only after either script changes.
+The owner runs or confirms this step. `write-families` and `pick` need a person's confirmation, as a paid run does: in an agent's shell they stop with exit 8 until the owner runs `assetgrove confirm <id>`. The profile's validator (`node art/tools/fringe.mjs --manifest {{manifest}}`, and `node art/tools/model3d.mjs validate {{manifest}}` for 3D) runs only once the owner has approved that exact command. The approval is a hash of the argv, the working directory relative to the repository and the bytes of `art/tools/fringe.mjs` (or `art/tools/model3d.mjs`). The first run stops with exit 8, `error.confirmation.id` holds the hash, and `assetgrove confirm <hash>` approves it. Approve again only after either script changes.
 
 The command writes, in Clockgrove's layout:
 
