@@ -1,5 +1,7 @@
 # 3D look proof: Stevie and a yard corner in real-time 3D (issue 26)
 
+> **Note (#235):** the slice's code (`spikes/look-3d/`) was removed in #235. It drew with Clockgrove's unpublished web renderer, taken from a source checkout, and no published package replaces it. This report, its shots in `references/look-3d/` and the pinned commit named below are the historical record; the commands that built them no longer exist.
+
 **The question:** can Raccoon World look like the owner's mockup in real-time 3D? This report shows Stevie and a small corner of the yard as real-time 3D in Clockgrove's product renderer, next to the mockup, and records what matches, what doesn't, and what closing the gap costs.
 
 **Status:** the slice, the renderer path, the slice's software-GPU journey and every shot are done. The shots below were rendered on 2026-11-09 by the pinned renderer in Playwright's Chromium 153 under SwiftShader (a software GPU), on both backends. A software GPU draws the same picture as a real one, but its frame times say nothing about performance, so the table below reports none. **Pending:** the desktop mid-range GPU and recent-phone measurements, maintainer steps after merge (see [Maintainer steps](#maintainer-steps)).
@@ -10,15 +12,15 @@ The look target is [the mockup](reference/raccoon-world-reference.png). Its came
 
 ## What is drawn, and how
 
-- **Renderer:** Clockgrove's product renderer (`ThreeWorldSceneAdapter`, WebGPU with an automatic WebGL2 fallback) at the commit this repository pins (`CLOCKGROVE_COMMIT`, 8bf1957). Everything is added through the world-content seam, renderer content v1 ([clockgrove/clockgrove#112](https://github.com/clockgrove/clockgrove/issues/112)). The slice brings no light, camera, grade or post pass of its own, because the seam rejects them. Ambient and sky light, fog, ACES grade, bloom, rain streaks and the low, medium and high quality tiers all belong to the renderer. The page is [`spikes/look-3d/`](../../spikes/look-3d/).
+- **Renderer:** Clockgrove's product renderer (`ThreeWorldSceneAdapter`, WebGPU with an automatic WebGL2 fallback) at the commit this repository then pinned (8bf1957). Everything is added through the world-content seam, renderer content v1 ([clockgrove/clockgrove#112](https://github.com/clockgrove/clockgrove/issues/112)). The slice brings no light, camera, grade or post pass of its own, because the seam rejects them. Ambient and sky light, fog, ACES grade, bloom, rain streaks and the low, medium and high quality tiers all belong to the renderer. The page is [`spikes/look-3d/`](../../spikes/look-3d/).
 - **Stevie:** the existing Meshy model from #77 ([`ship-meshy-fit.glb`](../../references/stevie/77-3d/ship-meshy-fit.glb): Meshy multi-image to 3D from the approved turnaround, reduced to 9,799 triangles with a 2048² KTX2 albedo). It is restyled in code, not regenerated:
   - the #77 quadruped skeleton (18 joints) is fitted to the mesh at load;
   - the #77 procedural idle (2.4 s) and walk (0.8 s) clips play on that rig;
-  - his albedo is repainted in the shader into four flat storybook tones (mask, dark coat, coat, cream; `flatAlbedo` in [`look.ts`](../../spikes/look-3d/src/look.ts)). The Meshy texture is blurred past its fur strands and posterised by luminance, so the mask, ear rims, tail rings and dark legs survive as flat regions and the photographic fur does not;
+  - his albedo is repainted in the shader into four flat storybook tones (mask, dark coat, coat, cream; `flatAlbedo` in `look.ts`). The Meshy texture is blurred past its fur strands and posterised by luminance, so the mask, ear rims, tail rings and dark legs survive as flat regions and the photographic fur does not;
   - his outline is pushed out along a simplified hull: per-vertex directions welded across UV seams and smoothed over the surface, as the props' hull directions are, instead of his fur-scale vertex normals.
   
   Meshy's own rig is humanoid, and its walk rears the raccoon up and tears the mesh (#77), so it is not used.
-- **The yard corner:** procedural geometry in [`yard.ts`](../../spikes/look-3d/src/yard.ts), about 13,500 triangles across 12 props:
+- **The yard corner:** procedural geometry in `yard.ts`, about 13,500 triangles across 12 props:
   - the house corner (siding, trim, door, stepped roof) and a lit window;
   - the porch (deck boards, steps, posts, railings, roof) with a warm lantern;
   - a picket fence along two edges;
@@ -216,31 +218,10 @@ Measured figures are from #77's recorded calls (`references/stevie/77-3d/provena
 
 ## CI
 
-`bash scripts/clockgrove.sh slice` is the slice's CI check, its own step in the `ci` workflow after the world-pack check. It runs in the merge queue (on the commit that lands), in the daily run on main and in a manual run (`workflow_dispatch`, on any branch), not on a pull request. It fetches the pinned checkout if needed, applies the shared Node version gate, then runs `node spikes/look-3d/scripts/look.mjs journey`, which:
-
-- builds this page at the pinned commit with the pinned Vite;
-- opens it in Playwright's Chromium under SwiftShader on WebGPU and on forced WebGL2, at the low and high tiers, each held and checked;
-- checks the content reports `ready`;
-- checks the renderer string is SwiftShader;
-- checks that hiding Stevie, or any of the 12 props, changes the picture;
-- checks that the walk animates.
-
-Its times are never reported as performance. It is not part of `check`, so Pendulum's validation and local `check` runs never download a browser. The step downloads Playwright's Chromium (about 115 MiB for the headless shell) when it is missing and runs about two to three minutes.
+The slice's CI step (a `slice` command of the checkout script, which ran the slice's `journey`) and the maintainer capture and phone steps are gone with the slice's code (see the note at the top). The journey built the page with the pinned Vite, opened it under SwiftShader on WebGPU and forced WebGL2 at the low and high tiers, and checked the content reported `ready`, the renderer string, that hiding Stevie or any of the 12 props changed the picture, and that the walk animated. Its times were never reported as performance.
 
 ## Maintainer steps
 
-1. **Desktop GPU shots and numbers.** Use a desktop browser on a mid-range GPU. Run this from the repository root, after `bash scripts/clockgrove.sh fetch`:
-
-   ```sh
-   node spikes/look-3d/scripts/look.mjs capture --label "<OS, browser, GPU>" \
-     --browser "<path to Chrome or Edge>" --browser-arg=--enable-unsafe-webgpu --browser-arg=--use-angle=d3d11
-   ```
-
-   It rewrites every shot above, the motion strips and `results.json` in `references/look-3d/` (replacing this run's SwiftShader set), and rewrites the measurements table. Check that each row's renderer string names the GPU, not SwiftShader. Then commit the PNGs (they go to Git LFS) together with `results.json`.
-2. **Recent phone.**
-   - Serve the page with `node spikes/look-3d/scripts/serve.mjs serve`. It binds to 127.0.0.1 only.
-   - On Android, forward the port with `adb reverse tcp:<port> tcp:<port>` and open the URL in Chrome.
-   - In remote DevTools, call `look3d.setView("yard")`, wait 5 s, and record `look3d.metrics()` and `look3d.rendererString()` for each view.
-   - Add a row to the table with the phone's name.
-3. **After clockgrove/clockgrove#184 lands:** bump `CLOCKGROVE_COMMIT`, replace the interim magnified zoom with the renderer's own zoom and DPR, and re-run step 1 (follow-up).
-4. **The owner judges** this report against the mockup. The 2D options (#11) stay open until then. clockgrove/clockgrove#158 and #23 stay on hold.
+1. **Desktop GPU shots and numbers, and a recent phone.** Not done; they needed the removed slice and Clockgrove's unpublished web renderer.
+2. **After clockgrove/clockgrove#184 lands:** replace the interim magnified zoom with the renderer's own zoom and DPR and re-run the captures (follow-up, needs the slice rebuilt on a published renderer).
+3. **The owner judges** this report against the mockup. The 2D options (#11) stay open until then. clockgrove/clockgrove#158 and #23 stay on hold.

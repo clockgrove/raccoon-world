@@ -2,12 +2,9 @@
 
 This guide takes one of Stevie's animation families from the committed inputs to a strip in the live yard. Agents forecast, run QA and report. Only a person confirms spend, confirms a grouping, picks, writes into the repository, approves an asset or approves a golden.
 
-Everything runs from this repository against two pinned checkouts:
+Everything runs from this repository. Clockgrove comes from npm (`pnpm install`, then `pnpm check`). Assetgrove is a pinned checkout at `ASSETGROVE_COMMIT`: `bash scripts/assetgrove.sh fetch` (into `.assetgrove-src/`), and `bash scripts/assetgrove.sh run <command> ...` runs its CLI. It never comes from npm. Its pin lives only in its file. Moving it is a reviewed PR that keeps `bash scripts/assetgrove.sh check` green. When a new pin changes an input format, the PR changes the inputs, tools and docs that follow from it together with the pin, since the old pin and the new formats can't both pass `check`. `ASSETGROVE_COMMIT` and `scripts/assetgrove.sh` are not protected yet: until a maintainer adds them to `PENDULUM_PROTECTED_PATHS` in `.github/workflows/pendulum.yml`, a reviewer must check that no Pendulum PR moves the Assetgrove pin by accident.
 
-- Clockgrove at `CLOCKGROVE_COMMIT`: `bash scripts/clockgrove.sh fetch` (into `.clockgrove/`);
-- Assetgrove at `ASSETGROVE_COMMIT`: `bash scripts/assetgrove.sh fetch` (into `.assetgrove-src/`). `bash scripts/assetgrove.sh run <command> ...` runs its CLI.
-
-Neither comes from npm. Each pin lives only in its file. Moving a pin is a reviewed PR that keeps `bash scripts/clockgrove.sh check` and `bash scripts/assetgrove.sh check` green. When a new pin changes an input format, the PR changes the inputs, tools and docs that follow from it together with the pin, since the old pin and the new formats can't both pass `check`. `CLOCKGROVE_COMMIT` and `scripts/clockgrove.sh` are Pendulum-protected paths, so only a maintainer moves the Clockgrove pin. `ASSETGROVE_COMMIT` and `scripts/assetgrove.sh` are not protected yet: until a maintainer adds them to `PENDULUM_PROTECTED_PATHS` in `.github/workflows/pendulum.yml`, a reviewer must check that no Pendulum PR moves the Assetgrove pin by accident.
+Clockgrove's asset validator, deploy gate and golden-scene tools are not published, so this repository no longer runs them (#235). Steps 6 to 8 below record what they did; they are not runnable here.
 
 ## What is committed
 
@@ -27,7 +24,8 @@ The shared files (the bible, both target profiles) start with Assetgrove's forma
 Check everything offline, with no key and no spend:
 
 ```sh
-bash scripts/clockgrove.sh fetch
+pnpm install
+bash scripts/assetgrove.sh fetch
 bash scripts/assetgrove.sh check
 ```
 
@@ -112,7 +110,7 @@ bash scripts/assetgrove.sh run write-families \
   --import .assetgrove/imports/<import> --target . --json
 ```
 
-The owner runs or confirms this step. `write-families` and `pick` need a person's confirmation, as a paid run does: in an agent's shell they stop with exit 8 until the owner runs `assetgrove confirm <id>`. The profile's validator (`bash scripts/validate-asset.sh {{manifest}}`, and `node art/tools/model3d.mjs validate {{manifest}}` for 3D) runs only once the owner has approved that exact command. The approval is a hash of the argv, the working directory relative to the repository and the bytes of `scripts/validate-asset.sh` (or `art/tools/model3d.mjs`). The first run stops with exit 8, `error.confirmation.id` holds the hash, and `assetgrove confirm <hash>` approves it. Approve again only after either script changes.
+The owner runs or confirms this step. `write-families` and `pick` need a person's confirmation, as a paid run does: in an agent's shell they stop with exit 8 until the owner runs `assetgrove confirm <id>`. The profile's validator (`node art/tools/fringe.mjs --manifest {{manifest}}`, and `node art/tools/model3d.mjs validate {{manifest}}` for 3D) runs only once the owner has approved that exact command. The approval is a hash of the argv, the working directory relative to the repository and the bytes of `scripts/validate-asset.sh` (or `art/tools/model3d.mjs`). The first run stops with exit 8, `error.confirmation.id` holds the hash, and `assetgrove confirm <hash>` approves it. Approve again only after either script changes.
 
 The command writes, in Clockgrove's layout:
 
@@ -120,7 +118,7 @@ The command writes, in Clockgrove's layout:
 - `assets/manifests/stevie/shelter.json`, replacing the placeholder's manifest, with `review.status: "pending"` and the atlas slot, accessibility label, semantic and footprint from `art/stevie/shelter/spec.json` (the family named in the confirmed grouping must be the spec's family);
 - `assets/source/stevie/shelter.png.provenance.json`, the full provenance: models, route, prompt, references, request IDs, costs, provider terms, output grant, identity score, and IPTC Digital Source Type `trainedAlgorithmicMedia`. The PNG also embeds the disclosure in XMP.
 
-It then runs Clockgrove's validator (`bash scripts/validate-asset.sh`). A refusal comes back as exit 6 with Clockgrove's reasons verbatim, and nothing is fixed silently. Frames that failed the matte checks are refused at write time. A licence the profile can't accept is refused with exit 7 before anything is written: MIT needs a commercial grant that allows relabelling, CC-BY-4.0 is accepted with its credit line, and non-commercial or provider-retained output is always refused. A call that recorded no output grant is refused the same way. The core default routes all carry one; a role or route in your own settings needs its own (see "Developer settings").
+It then runs the profile's validator (the world's matting-fringe QA, `node art/tools/fringe.mjs --manifest`). A refusal comes back as exit 6 with its reasons verbatim, and nothing is fixed silently. Frames that failed the matte checks are refused at write time. A licence the profile can't accept is refused with exit 7 before anything is written: MIT needs a commercial grant that allows relabelling, CC-BY-4.0 is accepted with its credit line, and non-commercial or provider-retained output is always refused. A call that recorded no output grant is refused the same way. The core default routes all carry one; a role or route in your own settings needs its own (see "Developer settings").
 
 `write-families` also runs the pixel animation QA against the family's motion template (ground contact, anchor and footprint drift, silhouette, loop seam, edge halo; `art/target-profile.json` sets the quadruped gait). It writes the onion skin and looping preview into the import's `preview/`. Then the two vision checks, identity flicker and holes, run on what was written, within a small cap. They spend, so they run in the owner session. In Assetgrove 0.1 they are advisory: they record and name the frames they question, recorded as `shadow`, and the owner judges them. They don't exit 5:
 
@@ -170,42 +168,27 @@ The owner reviews the strip, its onion skin (`preview/shelter.onion.png` in the 
 "review": { "status": "approved", "reviewer": "<their login>", "reviewedAt": "<UTC time>", "notes": "..." }
 ```
 
-A `[bot]` reviewer is refused by Clockgrove's deploy gate.
+A `[bot]` reviewer was refused by Clockgrove's deploy gate, which is not run here (#235).
 
 ## 6. Atlas and licence report
 
-Clockgrove's asset commands treat the repository root as the world. They also scan everything under it for `presentation.json`, so run them with the Clockgrove checkout outside the repository. Set `CLOCKGROVE_DIR=../clockgrove-pinned` for `bash scripts/clockgrove.sh fetch` and use that path below:
-
-```sh
-node "$CLOCKGROVE_DIR/packages/assets/bin/clockgrove-assets.mjs" build --world .
-```
+Not runnable here (#235): it needed Clockgrove's unpublished asset `build` command, run from a Clockgrove source checkout outside the repository.
 
 This rebuilds `assets/reviewed/` (approved assets only) and `assets/license-report.md`.
 
 ## 7. Re-render the golden scene (a person approves)
 
-```sh
-node "$CLOCKGROVE_DIR/packages/assets/bin/clockgrove-assets.mjs" update-golden --world .
-```
+Not runnable here (#235): it needed Clockgrove's unpublished `update-golden` command.
 
 When the scene changes, its record `assets/goldens/worlds-raccoons.scene.json` resets to pending. The owner looks at `worlds-raccoons.scene.png`, then sets `approval` to `approved` with their login and `approvedSceneSha256` equal to the new `sceneSha256`. Never hand-edit a scene image.
 
-Then check the whole set:
-
-```sh
-node "$CLOCKGROVE_DIR/packages/assets/bin/clockgrove-assets.mjs" check --world .
-```
+The whole set was then checked with Clockgrove's unpublished `check` command.
 
 The golden renderer doesn't blend soft alpha yet (clockgrove/clockgrove#137), so painterly fur edges look harder in the golden than in the game.
 
 ## 8. The live yard
 
-Start the local session from this repository against the pinned Clockgrove. It needs Clockgrove's PostgreSQL toolchain; see Clockgrove's `docs/protocols/world-presentation.md`.
-
-```sh
-node "$CLOCKGROVE_DIR/scripts/dev-world.mjs" \
-  --pack worlds/raccoons --shell worlds/raccoons/shell.json --assets assets/reviewed
-```
+The local session (`dev-world.mjs`, with Clockgrove's PostgreSQL toolchain) is Clockgrove's unpublished harness and was removed from use here in #235.
 
 The local shell loads a single atlas for now (clockgrove/clockgrove#137).
 

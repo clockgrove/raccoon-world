@@ -1,6 +1,7 @@
 // The one camera, one material model and one edge of the 3D look proof (issue 26). Everything in the slice,
 // Stevie and every prop, is built in yard metres (x east, y north, z up) and drawn through these.
-import { THREE, TSL } from "@pin/apps/web/src/renderer-content.ts";
+import * as THREE from "three/webgpu";
+import * as TSL from "three/tsl";
 
 export type ViewName = "whole" | "yard" | "close";
 export interface View {

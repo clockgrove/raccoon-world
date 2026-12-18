@@ -8,7 +8,7 @@
 // - decide: an identity score in the middle of the rubric, recorded in shadow mode.
 //
 // Not art: a stand-in for a model's sheet, so Assetgrove's real slicing, matting, registration, QA,
-// hand-off and Clockgrove's real validator run on it.
+// hand-off and the profile's real validator run on it.
 import { deflateSync } from "node:zlib";
 
 const CELL = 256;

@@ -9,8 +9,7 @@
 #
 # ASSETGROVE_DIR names the checkout (default: .assetgrove-src in this repository, which Git ignores).
 # The script only replaces a directory it made itself: one holding its marker file, or an empty one.
-# `check` also needs the pinned Clockgrove (bash scripts/clockgrove.sh fetch); it makes no paid model
-# call and needs no key: only the model provider is scripted.
+# `check` makes no paid model call and needs no key: only the model provider is scripted.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

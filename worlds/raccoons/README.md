@@ -159,7 +159,7 @@ hunger-6000 rain threshold above.
 
 ### Pressures in the one-year run
 
-`tools/check-ecology.mjs` asserts these exact counts in both the live and aggregate runs. A bin counts only from
+A native check asserted these exact counts in both the live and aggregate runs; it read Clockgrove's engine source from a checkout, which no published package replaces, so it was removed in #235. A bin counts only from
 its process's first delivery; before that it has never held food:
 
 - **Empty compost heap: 278 meals taken elsewhere.** From the first scraps (day 168, 18:00) the den family
@@ -211,7 +211,7 @@ Each scenario in `scenarios/` has a golden of the same name in `goldens/`.
 | `boundary-walk` | A scenario-created visitor’s moves pass world time across boundaries, and each boundary lands inside the move at its exact time: a slow street stroll across 6:00 as the household delivers food, its dwell falls due and every deferred decision waits for its end; walks across dusk, across midnight as the rain begins and across dawn as food spoils and household deliveries occur (`movement.start`); an interrupt after the rain ends (`movement.interrupt`); a replan as the herb reaches its next stage (`movement.replan`); and a slow trip through the fence gate at dusk as rain begins again (`portal.use`). A replan two days ahead and a walk across the other raccoons' decision time are refused (`movement.passed-time@1`). Live (1-hour steps) and fast-forward runs end in equal final states, revision aside |
 
 `long-runs/` holds the 30-day and one-year qualification scenarios (summarised recording, no goldens, not in
-the pack artifact). The external pack check does not run them. Run the focused native proof with `node worlds/raccoons/tools/check-ecology.mjs`; it also exercises the new material scenario.
+the pack artifact). The external pack check does not run them.
 
 ## Deferred
 

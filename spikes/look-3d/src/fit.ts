@@ -9,7 +9,7 @@
 // - weights every vertex to its two nearest bone segments (inverse-square), with a leg allowed only on its own
 //   side and fading above its hip, and the tail allowed only behind the hips.
 // It is a heuristic with no retopology and no weight painting: the report shows its artefacts.
-import { THREE } from "@pin/apps/web/src/renderer-content.ts";
+import * as THREE from "three/webgpu";
 
 // biome-ignore lint/suspicious/noExplicitAny: three ships no type declarations (see three-shim.d.ts)
 type Any = any;

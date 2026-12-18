@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Raccoon World's art checks, run by `bash scripts/assetgrove.sh check`. No paid model call, no key:
-// Assetgrove and Clockgrove run for real from their pinned checkouts; only the model provider is
-// scripted (art/proof/provider.mjs).
+// Assetgrove runs for real from its pinned checkout; only the model provider is
+// scripted (art/proof/provider.mjs). Clockgrove's asset validator is not published, so no check here runs it.
 //
 // 1. bible:       art/style-bible.md, the one style bible every Assetgrove command reads, keeps its
 //                 anchors and identity locks as decided. Every
@@ -12,7 +12,7 @@
 // 3. inputs:      each of Stevie's six families has its spec, brief and run settings, and one run
 //                 (up to 4 candidates) forecasts at no more than $5 in an offline dry run.
 // 4. proof:       an offline Assetgrove run writes Stevie's shelter strip into a throwaway copy of
-//                 this repository and Clockgrove's validator accepts it on the first try, with
+//                 this repository and the profile's validator (the matting-fringe QA) accepts it on the first try, with
 //                 review pending and complete provenance; a short sheet is refused, never padded. The
 //                 validator also ran the matting-fringe QA on the strip, and refuses it once its soft edge
 //                 keeps the matte background its provenance records (issue 140).
@@ -27,11 +27,10 @@
 //                 reads it, its rig and walk; Stevie's and Gracie's character-3d specs; Stevie's 3D run
 //                 forecasts within $5; a scripted stage and pick write a rigged .glb with a generated idle
 //                 (Assetgrove's draft motion, throwaway copy only) and walk into a throwaway copy, and the
-//                 profile's validator, Clockgrove's `clockgrove-assets validate`, accepts it on the first try;
-//                 Clockgrove refuses the same model over lower budgets (MODEL_BUDGET_EXCEEDED); a model's height
+//                 profile's validator, model3d.mjs validate, accepts it on the first try;
+//                 the same model over lower budgets is flagged tier:desktop:triangles; a model's height
 //                 is checked against its own spec (Stevie ten times too big is refused, an 8 m model passes
-//                 against an 8 m spec); it renders
-//                 through the pinned renderer's world-content seam (art/tools/model3d-render.mjs); a
+//                 against an 8 m spec); a
 //                 free-plan grant is refused with exit 7 (issues 39 and 82).
 // 8. cost:        recorded gateway answers (art/proof/gateway/) through a local stub of the generation lookup:
 //                 a turnaround call records the cost the gateway reports for its generation (the AI SDK's
@@ -45,15 +44,11 @@
 //                 cast decision (Gracie 2048 px, a phone tier its manifest's cap), an idle by what the clip
 //                 declares and whether its keys move; on generated fixtures and Stevie's committed manifest.
 //
-// Clockgrove's asset deploy gate (licence, provenance and review of every asset, the reviewed atlas,
-// the licence report and the golden scene) is not one of these: `bash scripts/qualify.sh assets`
-// runs it, its own step in CI.
-//
 // Assetgrove runs under throwaway developer settings (headless, only the scripted provider, the
 // proof's provider scripts and validators approved by hash) in a temporary directory outside the
 // checkout. Nothing is written into the checkout, and the check fails if anything new appears there.
 //
-// ASSETGROVE_DIR and CLOCKGROVE_DIR name the pinned checkouts (defaults .assetgrove-src, .clockgrove).
+// ASSETGROVE_DIR names the pinned checkout (default .assetgrove-src).
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createServer } from "node:http";
@@ -70,7 +65,6 @@ import { committed, costFields, forecast, generationCost, loadRun, pending, ROUT
 const run = promisify(execFile);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const assetgroveDir = resolve(process.env.ASSETGROVE_DIR ?? join(root, ".assetgrove-src"));
-const clockgroveDir = resolve(process.env.CLOCKGROVE_DIR ?? join(root, ".clockgrove"));
 export const FAMILIES = ["idle", "walk", "sniff", "eat", "play", "shelter"];
 const MAX_RUN_USD = 5;
 const MAX_CANDIDATES = 4;
@@ -106,7 +100,7 @@ const IPTC_GENERATED = "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAl
 const failures = [];
 const fail = (check, message) => failures.push(`${check}: ${message}`);
 const json = async (path) => JSON.parse(await readFile(join(root, path), "utf8"));
-const env = { ...process.env, NODE_NO_WARNINGS: "1", CLOCKGROVE_DIR: clockgroveDir };
+const env = { ...process.env, NODE_NO_WARNINGS: "1" };
 delete env.AI_GATEWAY_API_KEY; // no paid call can be made, whatever the caller's environment holds
 // Assetgrove refuses a paid command (scripted ones included) when a proxy or TLS override is set and
 // its settings do not allow it; the proof needs neither.
@@ -549,7 +543,7 @@ async function proveFringeOnWrite(target, manifest, provenance, png, validatorOu
   await writeFile(join(target, manifest.source.path), encodePng({ width: strip.width, height: strip.height, data }));
   let refused;
   try {
-    await run("bash", ["scripts/validate-asset.sh", `assets/manifests/${manifest.assetId}/${manifest.animationFamily}.json`], { cwd: target, env });
+    await run(process.execPath, ["art/tools/fringe.mjs", "--manifest", `assets/manifests/${manifest.assetId}/${manifest.animationFamily}.json`], { cwd: target, env });
     refused = undefined;
   } catch (error) {
     refused = `${error.stdout ?? ""}${error.stderr ?? ""}`;
@@ -588,7 +582,7 @@ async function proof() {
     if (written.code !== 0 || family?.result?.validator?.accepted !== true) {
       fail(
         "proof",
-        `Clockgrove did not accept the strip on the first try (exit ${written.code}):\n` +
+        `the profile's validator did not accept the strip on the first try (exit ${written.code}):\n` +
           (family?.result?.validator?.output ?? written.doc?.error?.message ?? written.stderr),
       );
       return;
@@ -640,8 +634,8 @@ async function proof() {
 /**
  * The 3D target profile (issue 39): its shape, Stevie's and Gracie's character-3d specs, Stevie's run
  * forecast, and the offline hand-off: a scripted `stage` and a `pick` through the profile into a
- * throwaway copy, accepted by Clockgrove's validation on the first try; an over-budget model refused
- * with Clockgrove's code; the render through the world-content seam; a free-plan grant refused with exit 7.
+ * throwaway copy, accepted by the profile's validator on the first try; an over-budget model flagged;
+ * a free-plan grant refused with exit 7.
  */
 async function checkModel3d() {
   const PROFILE = "art/target-profile-3d.json";
@@ -803,7 +797,7 @@ async function checkModel3d() {
 
     // The hand-off: scripted stage and pick in the throwaway copy, through #39's committed profile. Its
     // shared rig generates the walk (model3d.gaits.walk) and the idle, sniff, eat, play and shelter
-    // (model3d.motions, #112). The profile's validator, Clockgrove's `clockgrove-assets validate`, accepts it on the first try.
+    // (model3d.motions, #112). The profile's validator, model3d.mjs validate, accepts it on the first try.
     const scripted = [...base, "--provider-script", "art/proof/model3d-provider.mjs", "--candidates", "1"];
     await approve({ script: join(target, "art/proof/model3d-provider.mjs"), profile: PROFILE, target });
     const staged = await assetgrove(["stage", ...scripted], {}, target);
@@ -849,27 +843,25 @@ async function checkModel3d() {
     const { stdout: attr } = await run("git", ["check-attr", "filter", "--", manifest.source.path], { cwd: root });
     if (!attr.trim().endsWith(": lfs")) fail("model3d", `${manifest.source.path} is not stored in Git LFS by .gitattributes`);
 
-    // Over budget: Clockgrove refuses the same model against this world's lower budgets, with its own code.
-    const refusedBy = async (args, what) => {
+    // Over budget: the same model against this world's lower budgets is accepted and flagged, as tiers are
+    // measured later; Clockgrove's own budget refusal is not published.
+    const flaggedBy = async (args, what) => {
       try {
-        await run(process.execPath, ["art/tools/model3d.mjs", "validate", manifestPath, ...args], { cwd: target, env });
-        fail("model3d", `${what} was accepted`);
+        const { stdout } = await run(process.execPath, ["art/tools/model3d.mjs", "validate", manifestPath, "--json", ...args], { cwd: target, env });
+        if (!JSON.parse(stdout).flags.some((f) => f.code === "tier:desktop:triangles"))
+          fail("model3d", `${what} must be flagged tier:desktop:triangles: ${stdout}`);
       } catch (error) {
-        if (error.code !== 1 || !String(error.stdout).includes("MODEL_BUDGET_EXCEEDED"))
-          fail("model3d", `${what} must be refused by Clockgrove with MODEL_BUDGET_EXCEEDED (exit 1), got ${error.code}: ${error.stdout}${error.stderr}`);
+        fail("model3d", `${what}: model3d.mjs exited ${error.code}: ${error.stdout}${error.stderr}`);
       }
     };
     const lower = structuredClone(profile);
     lower.model3d.budgets.triangles = 50000;
     lower.model3d.tiers.desktop.character.triangles = 50000;
     await writeFile(join(target, "art/over-budget-3d.json"), JSON.stringify(lower));
-    await refusedBy(["--profile", "art/over-budget-3d.json"], "a model over the hand-off triangle budget");
-    // The same model checked as a prop is refused against the desktop prop budget, not the character's.
-    await refusedBy(["--kind", "prop"], "a model over the desktop prop budget");
+    await flaggedBy(["--profile", "art/over-budget-3d.json"], "a model over the hand-off triangle budget");
 
-    // A chain without side files goes to Clockgrove (clockgrove/clockgrove#304) with its level files,
-    // renditions and tier budgets: Clockgrove checks each level against the tier that draws it, and a
-    // pending tier's excess comes back as this world's tier flag naming the level.
+    // A chain without side files: this world checks each level file against the tier that draws it, and a
+    // pending tier's excess comes back as a tier flag naming the level.
     const glbBytes = await readFile(join(target, manifest.source.path));
     const lodPath = manifest.source.path.replace(/\.glb$/, ".lod1.glb");
     await writeFile(join(target, lodPath), glbBytes);
@@ -886,25 +878,14 @@ async function checkModel3d() {
         fail("model3d", `${what}: model3d.mjs exited ${error.code}: ${error.stderr}`);
       }
     };
-    const viaClockgrove = await validateChain(chainManifest, "a chain without side files");
-    if (!viaClockgrove?.accepted || viaClockgrove.route !== "clockgrove" || !viaClockgrove.flags.some((f) => f.code === "tier:phone:triangles" && f.detail.includes("level 1") && f.detail.includes("clockgrove-assets validate")))
-      fail("model3d", `Clockgrove must accept the chain and its phone level 1 must come back as tier:phone:triangles: ${JSON.stringify(viaClockgrove)}`);
+    const viaWorld = await validateChain(chainManifest, "a chain without side files");
+    if (!viaWorld?.accepted || viaWorld.route !== "world" || !viaWorld.flags.some((f) => f.code === "tier:phone:triangles" && f.detail.includes("level 1")))
+      fail("model3d", `the chain must be accepted and its phone level 1 must come back as tier:phone:triangles: ${JSON.stringify(viaWorld)}`);
     const wrongLevel = structuredClone(chainManifest);
     wrongLevel.model.levels.lod1.sha256 = "0".repeat(64);
     const levelRefused = await validateChain(wrongLevel, "a chain level with a wrong sha256");
-    if (levelRefused?.accepted !== false || !levelRefused.refusals.some((r) => r.platform && r.code === "MODEL_HASH_MISMATCH"))
-      fail("model3d", `Clockgrove must refuse a chain level whose sha256 is wrong with MODEL_HASH_MISMATCH: ${JSON.stringify(levelRefused)}`);
-
-    // It renders through the world-content seam (clockgrove/clockgrove#112) of the pinned renderer.
-    let rendered;
-    try {
-      const { stdout } = await run(process.execPath, [join(root, "art/tools/model3d-render.mjs"), target, manifestPath], {
-        cwd: root, env, maxBuffer: 16 << 20, timeout: 300_000,
-      });
-      rendered = JSON.parse(stdout.trim().split("\n").at(-1));
-    } catch (error) {
-      fail("model3d", `the handed-off model did not render through the world-content seam: ${error.stdout ?? ""}${error.stderr ?? error.message}`);
-    }
+    if (levelRefused?.accepted !== false || !levelRefused.refusals.some((r) => r.code === "manifest:levels" && r.detail.includes("sha256")))
+      fail("model3d", `a chain level whose sha256 is wrong must be refused as manifest:levels: ${JSON.stringify(levelRefused)}`);
 
     // A grant the profile can't accept (a free-plan CC BY model) is refused with exit 7, nothing written.
     // The grant is a route in a second throwaway settings file (routes come only from settings); the
@@ -928,7 +909,7 @@ async function checkModel3d() {
     } finally {
       await rm(freeTarget, { recursive: true, force: true });
     }
-    return { validator, triangles: manifest.model.triangles, idleMs: idleClip?.durationMs, walkMs: walkClip?.durationMs, rendered };
+    return { validator, triangles: manifest.model.triangles, idleMs: idleClip?.durationMs, walkMs: walkClip?.durationMs };
   } finally {
     await rm(target, { recursive: true, force: true });
     await rm(runs, { recursive: true, force: true });
@@ -1028,7 +1009,6 @@ async function checkFacts() {
 
 try {
   await pinned(assetgroveDir, "ASSETGROVE_COMMIT", "bash scripts/assetgrove.sh fetch");
-  await pinned(clockgroveDir, "CLOCKGROVE_COMMIT", "bash scripts/clockgrove.sh fetch");
   await setUpSettings();
   const before = await checkoutState();
   await checkBible();
