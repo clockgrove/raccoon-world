@@ -49,7 +49,7 @@ Close-up, 4:37 PM, rain hidden so the motion reads. The idle at 0, 0.6, 1.2 and 
 
 ## What is drawn, and how
 
-The page is [`spikes/ceiling-3d/`](../../spikes/ceiling-3d/). It uses Clockgrove's stack, Three.js 0.187.0 (the version the pinned checkout, `CLOCKGROVE_COMMIT` 8bf1957, locks) with `WebGPURenderer` and its WebGL2 fallback, built with the pinned Vite. It is not limited by Clockgrove's renderer or its world-content seam: the page owns its renderer, camera, lights and post-processing. Stevie's rig code is shared with the look proof (`spikes/look-3d/src/stevie.ts` and `fit.ts`), which takes its `THREE` export from the seam module `apps/web/src/renderer-content.ts`, so that module is in the ceiling's build graph for its Three re-export (and a type); the frame does not draw through the seam. Nothing in it ships, and nothing in Clockgrove changes.
+The page is [`spikes/ceiling-3d/`](../../spikes/ceiling-3d/). It uses Clockgrove's stack, Three.js 0.187.0 (the version the root `package.json` pins) with `WebGPURenderer` and its WebGL2 fallback, built with the root install's Vite. It is not limited by Clockgrove's renderer or its world-content seam: the page owns its renderer, camera, lights and post-processing. Stevie's rig code is shared with the look proof's rig modules (`spikes/look-3d/src/stevie.ts`, `fit.ts`, `look.ts`), which now import Three directly; the rest of that slice was removed in #235 because it drew with Clockgrove's unpublished web renderer. The frame does not draw through the content seam. Nothing in it ships, and nothing in Clockgrove changes.
 
 - **One camera.** An orthographic three-quarter camera (heading 54°, elevation 42°, 5.1 m frame height at zoom 1), fixed, no rotation. The set is laid out by mockup pixel: each piece is placed at the ground point under the pixel where the mockup paints it (`anchor` in [`look.ts`](../../spikes/ceiling-3d/src/look.ts)), so the composition holds whatever the camera's foreshortening. Stevie (0.53 m) lands at the mockup's size. The close-up is the same camera at zoom 3.3, centred on Stevie.
 - **One scale:** yard metres, z up, as in the look proof, so Stevie's #77 rig fits unchanged.
@@ -117,10 +117,10 @@ Each technique this frame uses, against Clockgrove's product renderer and [clock
 | Continuous time of day, with dusk as its own state | `look.ts` `STATES` | **Already in #184** |
 | Lamp and window lights that light the surfaces around them | `set.ts` point lights | **Already in #184** (content lights) |
 | Key light shadow map; point-light shadows for the two lamps | `main.ts`, `set.ts` | **Already in #184** (shadows); point-light shadows are 6 passes each, so #184 may cap them per tier |
-| Distance fog, ACES tone mapping, bloom, rain streaks | `main.ts`, `set.ts` | **Already in #184** (in the pinned renderer today) |
+| Distance fog, ACES tone mapping, bloom, rain streaks | `main.ts`, `set.ts` | **Already in #184** (in Clockgrove's renderer today) |
 | A per-state grade (lift, gain, saturation, contrast, vignette) matched to the mockup | `main.ts` | **Should join #184**: the renderer owns the grade; it needs these controls per time of day |
 | Wetness: rain darkens and glosses exposed surfaces, more on upward faces | `materials.ts` `wetness` | **Should join #184**: one renderer-wide wetness input that content materials read |
-| Planar puddle reflections of the scene | `main.ts` `reflector`, `materials.ts` `ground` | **Should join #184**: the pinned renderer reflects only its own atlas puddles, not content (gap 5 in the look proof) |
+| Planar puddle reflections of the scene | `main.ts` `reflector`, `materials.ts` `ground` | **Should join #184**: Clockgrove's renderer reflects only its own atlas puddles, not content (gap 5 in the look proof) |
 | A camera heading and elevation matched to the mockup | `look.ts` | **Should join #184**: the product camera's angle is fixed today |
 | Instanced foliage and clutter (ferns, grass, leaves, shrubs, litter) | `set.ts` | **Should join #184**: the content library has no `InstancedMesh` today |
 | MSAA antialiasing on the scene pass | `main.ts` | **Should join #184** |
@@ -181,9 +181,9 @@ Nothing here goes into `assets/`.
 
 ## CI
 
-`bash scripts/clockgrove.sh slice`, the `ci` workflow's software-GPU step, now also runs `node spikes/ceiling-3d/scripts/ceiling.mjs journey`. On WebGPU and on forced WebGL2, under SwiftShader at a 480×270 canvas, it:
+`pnpm slice`, the `ci` workflow's software-GPU step, now also runs `node spikes/ceiling-3d/scripts/ceiling.mjs journey`. On WebGPU and on forced WebGL2, under SwiftShader at a 480×270 canvas, it:
 
-- builds and serves the page with the pinned Vite and Three;
+- builds and serves the page with the root install's Vite and Three;
 - checks the frame reports ready on the requested backend, at the window size and DPR;
 - checks the renderer string is SwiftShader;
 - checks that hiding Stevie, the rain, or any of the set's groups (ground, house, porch, porch lamp, neighbour, fence, tree, path, plants, props, clutter) changes the picture;
@@ -193,7 +193,7 @@ It takes about five minutes on the factory sandbox, inside the job's 20-minute l
 
 ## Maintainer steps
 
-1. **Desktop GPU shots and numbers.** On a desktop browser with a mid-range GPU, from the repository root, after `bash scripts/clockgrove.sh fetch`:
+1. **Desktop GPU shots and numbers.** On a desktop browser with a mid-range GPU, from the repository root, after `pnpm install`:
 
    ```sh
    node spikes/ceiling-3d/scripts/ceiling.mjs capture --label "<OS, browser, GPU>" \

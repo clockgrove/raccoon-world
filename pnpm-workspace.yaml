@@ -1,0 +1,6 @@
+# No dependency runs an install script: esbuild and workerd ship their binaries as optional
+# platform packages, and their postinstalls only verify them (Clockgrove's own install for external
+# worlds ran with lifecycle scripts off too).
+allowBuilds:
+  esbuild: false
+  workerd: false

@@ -1,4 +1,4 @@
-// The quality lab's Vite configuration (issue 45), over the pinned Clockgrove checkout's Three and Vite, like the
+// The quality lab's Vite configuration (issue 45), over the root install's Three and Vite, like the
 // ceiling's (spikes/ceiling-3d/scripts/serve.mjs). The build is a static site with relative URLs, so it works under
 // any path, such as GitHub Pages' /raccoon-world/: the page, plus the media it loads copied beside it.
 //
@@ -7,17 +7,16 @@
 //
 // URL parameters: ?backend=webgl2 forces Three's WebGL2 backend, ?preset=ultra|high|medium|low the starting preset,
 // ?view=close, ?state=night, ?platform=phone|desktop overrides the detected platform, ?ui=0 hides the panel.
-// CLOCKGROVE_DIR names the checkout, as in scripts/clockgrove.sh (default: .clockgrove in this repository).
 import { createHash } from "node:crypto";
 import { copyFile, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { realpathSync } from "node:fs";
+import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 export const lab = fileURLToPath(new URL("..", import.meta.url));
 export const repo = path.resolve(lab, "../..");
-export const pinned = path.resolve(process.env.CLOCKGROVE_DIR ?? path.join(repo, ".clockgrove"));
 /** Stevie: Kirk's approved look-dev c1, Assetgrove f9dda1b (#107). */
 export const STEVIE_GLB = path.join(repo, "assets/models/stevie/stevie.glb");
 /** The ceiling's generated props (#34), as references/ceiling-3d/provenance.json records them. */
@@ -26,12 +25,12 @@ export const PROPS_DIR = path.join(repo, "references/ceiling-3d/props");
 const tmp = process.env.TMPDIR ?? os.tmpdir();
 export const SITE = path.join(tmp, "quality-lab-site");
 
-export function pinnedThree() {
-  return realpathSync(path.join(pinned, "apps/web/node_modules/three"));
+export function rootThree() {
+  return path.resolve(path.dirname(realpathSync(createRequire(import.meta.url).resolve("three"))), "..");
 }
 
-export async function pinnedVite() {
-  return import(pathToFileURL(path.join(pinned, "apps/web/node_modules/vite/dist/node/index.js")).href);
+export async function rootVite() {
+  return import("vite");
 }
 
 const isGlb = (bytes) => bytes && bytes.subarray(0, 4).toString() === "glTF";
@@ -114,10 +113,10 @@ export async function mediaFiles() {
 }
 
 /** three's Basis Universal transcoder, which the page's KTX2 loader fetches from basis/. */
-const basisFiles = () => ["basis_transcoder.js", "basis_transcoder.wasm"].map((f) => path.join(pinnedThree(), "examples/jsm/libs/basis", f));
+const basisFiles = () => ["basis_transcoder.js", "basis_transcoder.wasm"].map((f) => path.join(rootThree(), "examples/jsm/libs/basis", f));
 
 export function labConfig(outDir = SITE) {
-  const three = pinnedThree();
+  const three = rootThree();
   return {
     root: lab,
     base: "./",
@@ -129,7 +128,6 @@ export function labConfig(outDir = SITE) {
         { find: /^three\/webgpu$/u, replacement: path.join(three, "build/three.webgpu.js") },
         { find: /^three\/tsl$/u, replacement: path.join(three, "build/three.tsl.js") },
         { find: /^three\/addons\//u, replacement: `${path.join(three, "examples/jsm")}/` },
-        { find: /^@pin\//u, replacement: `${pinned}/` },
       ],
     },
     server: { host: "127.0.0.1", port: 0, fs: { strict: false } },
@@ -148,7 +146,7 @@ export function labConfig(outDir = SITE) {
             const basis = url.match(/^\/basis\/(basis_transcoder\.(?:js|wasm))$/u)?.[1];
             if (basis) {
               response.setHeader("content-type", basis.endsWith(".wasm") ? "application/wasm" : "text/javascript");
-              response.end(await readFile(path.join(pinnedThree(), "examples/jsm/libs/basis", basis)));
+              response.end(await readFile(path.join(rootThree(), "examples/jsm/libs/basis", basis)));
               return;
             }
             const key = url.startsWith("/media/") ? url.slice("/media/".length) : null;
@@ -182,7 +180,7 @@ export async function mediaManifest() {
 
 /** Builds the static site into outDir and copies the media beside it. Refuses an LFS pointer for Stevie. */
 export async function buildSite(outDir = SITE) {
-  const { build } = await pinnedVite();
+  const { build } = await rootVite();
   await build(labConfig(outDir));
   const copied = [];
   for (const [key, file] of Object.entries(await mediaFiles())) {
@@ -203,7 +201,7 @@ export async function buildSite(outDir = SITE) {
 }
 
 export async function serve() {
-  const { createServer } = await pinnedVite();
+  const { createServer } = await rootVite();
   const server = await createServer(labConfig());
   await server.listen();
   const { port } = server.httpServer.address();

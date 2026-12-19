@@ -3,10 +3,29 @@
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { AssetManifest } from "@clockgrove/contracts";
 import { packAtlas } from "../../../packages/assets/src/atlas.js";
 import { encodePng } from "../../../packages/assets/src/png.js";
 import { hexColour, sha256Hex } from "../../../packages/assets/src/validate.js";
+
+// The manifest shape this generator writes (Clockgrove's contracts package is not published).
+type AssetManifest = {
+  assetManifestVersion: 1;
+  assetId: string;
+  animationFamily: string;
+  source: { kind: "generated"; path: string; creator: string; tool: string };
+  license: string;
+  provenance: { prompt: unknown; references: string[] };
+  review: { status: string; reviewer: string | null; reviewedAt: string | null; notes: string };
+  semantic: { role: string; entity: string; archetype: string };
+  frames: { width: number; height: number; count: number; durationMs: number };
+  anchor: unknown;
+  footprint: unknown;
+  bounds: { x: number; y: number; width: number; height: number };
+  palette: string[];
+  contentHash: string;
+  accessibilityLabel: string;
+  atlas: { atlasId: string; x: number; y: number };
+};
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const TOOL = "packages/assets/scripts/generate-raccoon-world.ts";

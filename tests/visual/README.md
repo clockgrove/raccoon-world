@@ -3,8 +3,13 @@
 This directory holds Raccoon World's captures of Clockgrove's Wave 4 golden states (§15.3), their
 digests and the approvals of those digests (#13). Clockgrove's
 [visual golden workflow](https://github.com/clockgrove/clockgrove/blob/main/tests/visual/README.md)
-defines the states and the file layout. The captures run on the Clockgrove commit in
-[`CLOCKGROVE_COMMIT`](../../CLOCKGROVE_COMMIT), with this world's pack (`worlds/raccoons`),
+defines the states and the file layout.
+
+**Status (#235):** the capture tool was Clockgrove's unpublished harness, run from a source checkout. The
+`visual` job and its capture command were removed in #235, so these are the last approved captures:
+kept as records, no longer regenerated or checked. The sections below describe how they were made.
+
+The captures ran on the Clockgrove commit this repository then pinned, with this world's pack (`worlds/raccoons`),
 shell (`worlds/raccoons/shell.json`) and reviewed art (`assets/reviewed`).
 
 ## What is captured
@@ -26,29 +31,9 @@ That makes 78 PNGs. `captures.json` and `webgl2/captures.json` hold each file's 
 `approval-status.json` gives each file's state against `approved-captures.json`: `approved`,
 `pending-human-approval` or `changed-needs-human-approval`.
 
-## Running it
-
-```sh
-bash scripts/qualify.sh capture             # into tests/visual
-bash scripts/qualify.sh capture <directory> # anywhere else
-```
-
-The command needs the pinned checkout (`bash scripts/clockgrove.sh fetch`), its PostgreSQL 18.6
-with pgvector 0.8.7, and the system packages its Chromium needs. Clockgrove's
-`scripts/ci/toolchain.sh postgresql pgvector browser-deps` installs them on Ubuntu 26.04. The
-command installs the pinned Playwright Chromium itself. Each run takes about five minutes. It
-prints every file's approval state, then a count.
-
-It fails when a file that has an approval no longer matches its approved digest. Files with no
-approval yet don't fail it.
-
-CI's `visual` job runs the same command on every pull request and push to main, and uploads the
-result as the `raccoon-world-captures` artifact. A manual run of the CI workflow on main
-(`workflow_dispatch`) repeats it.
-
 ## Review and approval
 
-Neither the command nor CI approves anything. A person approves each file, or an agent does on the
+Neither the capture command nor CI approved anything. A person approves each file, or an agent does on the
 owner's explicit delegation, recorded in the reviewed change. For this world that delegation is
 Kirk's of 2026-11-16 on #13: an agent may approve the captures at their exact digests after
 inspecting each one at its declared viewport and backend.
@@ -71,9 +56,7 @@ antialiasing (clockgrove/clockgrove#336), so the subpixel text fringe that flipp
 Clockgrove `1e4b8b9` no longer occurs. A `visual` failure on a tree that changed nothing is a real
 regression to report, not a re-run.
 
-The journey step runs even when the capture step fails, so a flip never hides the journey's result.
-
-Moving `CLOCKGROVE_COMMIT`, or changing the art, the shell or the pack, can change a digest. Its
+Moving the Clockgrove commit, or changing the art, the shell or the pack, can change a digest. Its
 approval then stops matching, CI fails, and the file needs reviewing again.
 
 ## Composition review

@@ -5,6 +5,7 @@ dist/
 coverage/
 .wrangler/
 /worlds/*/goldens/*.actual.json
+# The engine checkout clones made before #235; nothing reads one now, so delete yours.
 /.clockgrove/
 /.assetgrove-src/
 /.assetgrove/

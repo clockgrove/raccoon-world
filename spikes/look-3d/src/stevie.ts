@@ -3,8 +3,7 @@
 // load (fit.ts) and its procedural idle and walk clips, restyled to the slice's look: a flat, four-tone storybook albedo (look.ts flatAlbedo) and a smoothed-hull outline.
 // Meshy's own rig is a humanoid skeleton whose walk rears the raccoon up and tears the mesh (#77), so it is
 // not used. Joints and clips are those of spikes/stevie-3d/src/stevie/model.ts.
-import type { RendererContentContext } from "@pin/apps/web/src/renderer-content.ts";
-import { THREE } from "@pin/apps/web/src/renderer-content.ts";
+import * as THREE from "three/webgpu";
 import { fitRig, type Joint, type V3 } from "./fit.ts";
 import { HEADING_YAW, STEVIE_HEIGHT, normalRotation, outline, setYaw, surface } from "./look.ts";
 
@@ -219,7 +218,13 @@ export interface Stevie {
   dispose(): void;
 }
 
-export async function loadStevie(context: RendererContentContext, url: string): Promise<Stevie> {
+/** What loadStevie uses of a renderer context: the glTF loader and the abort signal. */
+type LoadContext = {
+  loaders(options: { basis: string; draco: string }): Promise<{ gltf: { loadAsync(url: string): Promise<Any> } }>;
+  signal: AbortSignal;
+};
+
+export async function loadStevie(context: LoadContext, url: string): Promise<Stevie> {
   const started = performance.now();
   const { gltf } = await context.loaders({ basis: "/decoders/basis/", draco: "/decoders/draco/" });
   const loaded = await gltf.loadAsync(url);

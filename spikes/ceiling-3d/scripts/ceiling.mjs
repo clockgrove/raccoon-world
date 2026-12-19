@@ -16,8 +16,8 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { pathToFileURL } from "node:url";
-import { pinned, repo, serve } from "./serve.mjs";
+import { createRequire } from "node:module";
+import { repo, serve } from "./serve.mjs";
 
 const SOFTWARE = /swiftshader|llvmpipe|lavapipe|softpipe|software|microsoft basic render/i;
 const SWIFTSHADER_FLAGS = [
@@ -33,7 +33,7 @@ const DOC = path.join(repo, "docs/design/3d-ceiling.md");
 /** Every object the journey hides one at a time (set.ts groups, Stevie and the rain). */
 const OBJECTS = ["stevie", "ground", "house", "porch", "porch-lamp", "neighbour", "fence", "tree", "path", "plants", "props", "clutter", "rain"];
 
-const { chromium } = await import(pathToFileURL(path.join(pinned, "node_modules/playwright/index.mjs")).href);
+const { chromium } = await import("playwright");
 
 function parseArgs(argv) {
   const args = { _: [], browserArgs: [] };
@@ -51,7 +51,7 @@ function parseArgs(argv) {
 function ensureChromium() {
   if (existsSync(chromium.executablePath())) return;
   console.log("ceiling: Playwright's Chromium is missing; installing it");
-  const result = spawnSync(process.execPath, [path.join(pinned, "node_modules/playwright/cli.js"), "install", "chromium"], { stdio: "inherit" });
+  const result = spawnSync(process.execPath, [path.join(path.dirname(createRequire(import.meta.url).resolve("playwright/package.json")), "cli.js"), "install", "chromium"], { stdio: "inherit" });
   if (result.status !== 0) throw new Error("could not install Playwright's Chromium (see output above)");
 }
 

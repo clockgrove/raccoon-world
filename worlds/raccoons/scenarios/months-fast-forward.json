@@ -16,9 +16,10 @@
 {"id":"schedule-remaining-decision","kind":"path","operator":"eq","path":["schedule","remaining",0,"kind"],"run":"main","value":"world.decision"},
 {"id":"schedule-remaining-due","kind":"path","operator":"eq","path":["schedule","remaining",0,"dueAt"],"run":"main","value":13950586047},
 {"id":"rules-evaluated","kind":"path","operator":"eq","path":["rules","evaluations",0,"complete"],"run":"main","value":true},
-{"id":"rules-intents-recorded","kind":"path","operator":"eq","path":["rules","evaluations",0,"intents"],"run":"main","value":66},
-{"id":"rules-trace-length","kind":"path","operator":"eq","path":["rules","evaluations",0,"trace"],"run":"main","value":116},
-{"id":"rules-not-executed","kind":"path","operator":"eq","path":["rules","disposition"],"run":"main","value":"recorded-not-executed"},
+{"id":"rules-intents-recorded","kind":"path","operator":"eq","path":["rules","evaluations",0,"intents"],"run":"main","value":1},
+{"id":"rules-trace-length","kind":"path","operator":"eq","path":["rules","evaluations",0,"trace"],"run":"main","value":3},
+{"id":"on-choice-firing-committed","kind":"path","operator":"eq","path":["rules","firings",{"equals":"grove.on-choice","key":"ruleId"},"disposition"],"run":"main","value":"committed"},
+{"eventType":"resource.transferred","id":"rule-tally-transfers","kind":"eventCount","operator":"eq","run":"main","value":206,"where":[{"path":["payload","toObjectId"],"value":"grove.rule-tally"}]},
 {"id":"daily-offer-cooldown","kind":"path","operator":"eq","path":["rules","cooldowns",{"equals":"grove.daily-offer","key":"ruleId"},"lastFiredAt"],"run":"main","value":13910400000},
 {"eventType":"needs.threshold-crossed","id":"hunger-never-urgent","kind":"eventCount","operator":"eq","run":"main","value":0,"where":[{"path":["payload","need"],"value":"hunger"}]},
 {"equivalence":"single-vs-halves","expect":true,"id":"single-equals-halves","kind":"equivalence"}
