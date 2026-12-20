@@ -42,7 +42,7 @@ pnpm check
 
 ### Moving to a new Clockgrove version
 
-Dependabot opens a pull request when a new `clockgrove` (or any other npm dependency here) is published, like for any other dependency. Its `ci` check runs `pnpm check` on the new version. If a golden or a scenario assertion differs, review the `.actual.json` and update the pack in that pull request only when the new behaviour is intended. To move by hand: `pnpm add --save-exact --save-dev clockgrove@<version>`, then `pnpm check`.
+Dependabot opens a pull request when a new `clockgrove` (or any other npm dependency here) is published, like for any other dependency. Its `ci` check runs `pnpm check` on the new version. If a golden or a scenario assertion differs, review the `.actual.json` and update the pack in that pull request only when the new behaviour is intended. To move by hand: `pnpm add --save-exact --save-dev clockgrove@<version>`, then `pnpm check`. The `wrangler` peer moves to the exact version the new `clockgrove` requires. If the new version is less than a day old, pnpm adds a `minimumReleaseAgeExclude` entry for it to `pnpm-workspace.yaml`; drop that entry once the version is older than a day.
 
 ## Making art with Assetgrove
 

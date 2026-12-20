@@ -8,8 +8,8 @@ Raccoon World takes Clockgrove only from npm (#235). Clockgrove's world-pack che
 
 ## What we looked at
 
-- `clockgrove` 0.4.0: `pack check` takes `--pack` only. Its conformance excludes asset manifests, art and presentation files by design: packs reference assets by id and clients own the files.
-- `@clockgrove/client` 0.4.0: the scene protocol's types and decoders; no asset manifest or presentation decoder.
+- `clockgrove` 0.17.0: `pack check` takes `--pack` only. Its conformance excludes asset manifests, art and presentation files by design: packs reference assets by id and clients own the files.
+- `@clockgrove/client` 0.14.0: the scene protocol's types and decoders; no asset manifest or presentation decoder.
 - `@clockgrove/contracts`, which holds `decodeAssetManifest` and `decodePackPresentation`: not published.
 
 ## Decision
