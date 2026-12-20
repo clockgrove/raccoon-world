@@ -2,7 +2,7 @@
 // model.eyes: maps beside the .glb). Clockgrove refuses side images until clockgrove/clockgrove#305, so
 // such a model (Stevie's committed look-dev model, #107) keeps the checks this world made before issue 82:
 // the container, measures, budgets, content hash, source, bounds, provenance, grant, rig and clips, with
-// this repository's codes. model3d.mjs `validate` routes here; every other hand-off goes to Clockgrove.
+// this repository's codes. model3d.mjs `validate` routes here; every other hand-off gets the same world checks without the platform step.
 // When #305 lands, this module goes and those models move to Clockgrove's validator.
 //
 // Stable codes (a contract of this repository; do not rename):

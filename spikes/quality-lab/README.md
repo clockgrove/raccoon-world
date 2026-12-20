@@ -1,6 +1,6 @@
 # Quality lab (issue 45)
 
-The page and scripts behind [the report](../../docs/design/quality-lab.md). The page is the #34 ceiling's yard at dusk and night in rain, with Stevie (approved look-dev pick: c1 of #107 with the cleaner face of #114, Assetgrove f7f31c0) walking a loop. Every effect has its own switch, there are four presets, and two buttons run the measurements: **Run the sweep** and **Find the ceiling**. It uses Clockgrove's stack at the pinned version (three.js WebGPU with the WebGL2 fallback, three's own TSL add-ons only). Nothing here ships.
+The page and scripts behind [the report](../../docs/design/quality-lab.md). The page is the #34 ceiling's yard at dusk and night in rain, with Stevie (approved look-dev pick: c1 of #107 with the cleaner face of #114, Assetgrove f7f31c0) walking a loop. Every effect has its own switch, there are four presets, and two buttons run the measurements: **Run the sweep** and **Find the ceiling**. It uses Clockgrove's stack at the root `package.json`'s pinned version (three.js WebGPU with the WebGL2 fallback, three's own TSL add-ons only). Nothing here ships.
 
 - `index.html`, `src/main.ts`: the renderer, the scene (reused from `spikes/ceiling-3d/src`), the effects' scene-side switches, measurement (frame intervals, plus WebGPU timestamp queries), screenshots, and `globalThis.lab`.
 - `src/config.ts`: the knobs and their levels, the presets, the sweep's steps, the ceiling's step-down, the frame budget fitted to the display's measured refresh (`frameBudget`), the device tier rule (`deviceTier`), and the `LabHandle` type.
@@ -25,11 +25,11 @@ The page and scripts behind [the report](../../docs/design/quality-lab.md). The 
 - `scripts/serve.mjs`: `serve` (a dev server) and `build` (the static site with its media; relative URLs, so it works under GitHub Pages' sub-path).
 - `scripts/picture.mjs`: the journey's region-wise picture checks (same picture, not blank, clearly different), tile by tile so a small broken prop can't average away.
 - `tests/*.node.test.mjs`: node tests the journey runs first: the shipped media, the picture checks, the frame budget, the ceiling's cost order and the device tier.
-- `scripts/lab.mjs`: `journey` (the CI check, run by `bash scripts/clockgrove.sh slice`), `motions` (the focused proof of Stevie's six motions), `shot`, and `shots` (the report's images).
+- `scripts/lab.mjs`: `journey` (the CI check, run by `pnpm slice`), `motions` (the focused proof of Stevie's six motions), `shot`, and `shots` (the report's images).
 - `scripts/report.mjs`: writes the report's tables from the results JSON saved under `results/`.
 - `pages/pages.yml`: the GitHub Pages workflow, which the owner session installs as `.github/workflows/pages.yml` after this lands (publishing approved by Kirk, 2026-11-11).
 
-Nothing is installed here. `CLOCKGROVE_DIR` names the pinned checkout, as in `scripts/clockgrove.sh`.
+Nothing is installed here. Three, Vite and Playwright come from the root install (`pnpm install` at the repository root).
 
 ## Stevie's groom comparison (issue 81)
 

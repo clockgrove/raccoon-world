@@ -17,7 +17,7 @@ These are SwiftShader (software GPU) renders of the High preset at 1280 × 720 a
 - **The scene:** the #34 ceiling's yard (house corner, porch and lantern, tree, fences, stepping stones, puddles, foliage and the generated props), reused from `spikes/ceiling-3d/src`. It uses the ceiling's camera, lighting model, materials and grade, at **dusk in rain** and at **night in rain**.
 - **Stevie:** Kirk's approved look-dev pick ([manifest](../../assets/models/stevie/manifest.json): c1 of #107 with the cleaner face of #114, Assetgrove f7f31c0: 59,847 triangles, 0.45 m, 30 joints, one generated `walk` clip of 743 ms, played in place). He walks a 0.65 m-radius loop over the puddles and stepping stones in front of the porch steps. He moves at the clip's recorded 0.268 m/s, so his feet stay planted. The page reads the manifest's recorded 0.267756 m/s speed, retaining the legacy fallback for older files.
 - **Three cameras:** the yard view (the ceiling's main frame), a close-up that follows Stevie at the zoom where he fills about a third of the frame height, so his walk can be judged, and the yard zoomed out to 60% (**Zoomed out**, `?view=far`), where he is small enough that a phone draws his coarsest level.
-- **Stack:** three.js r187 (the version the pinned Clockgrove locks), WebGPU with the WebGL2 fallback (`?backend=webgl2`), and only three's own TSL add-ons. There's no pmndrs postprocessing, N8AO or three-good-godrays.
+- **Stack:** three.js r187 (the version the root `package.json` pins), WebGPU with the WebGL2 fallback (`?backend=webgl2`), and only three's own TSL add-ons. There's no pmndrs postprocessing, N8AO or three-good-godrays.
 
 ## Effects, presets and how they're measured
 
@@ -72,7 +72,7 @@ _Pending until both ceilings are measured._
 
 ### CI (software GPU, not performance)
 
-The required check's 3D step (`bash scripts/clockgrove.sh slice`) runs `node spikes/quality-lab/scripts/lab.mjs journey` on SwiftShader. It builds the static site that Pages would serve and serves it under a sub-path, which proves its URLs are relative. It then checks the following, recording no times:
+The required check's 3D step (`pnpm slice`) runs `node spikes/quality-lab/scripts/lab.mjs journey` on SwiftShader. It builds the static site that Pages would serve and serves it under a sub-path, which proves its URLs are relative. It then checks the following, recording no times:
 
 - the adapter is SwiftShader and the page flags itself as software;
 - Stevie is the approved model on the 30-joint rig with the `walk` clip at 0.267756 m/s;
@@ -95,7 +95,7 @@ The status's `device.tier` records which rule placed the device. Phones and desk
 
 ## What should move into the platform
 
-The product renderer at the pinned Clockgrove commit (clockgrove/clockgrove#184 in progress) provides bloom (three's `BloomNode`) and a three-tier `SCENE_QUALITY` table inside its scene adapter. Neither can be imported without the whole adapter, so the lab builds every effect itself, from three's own add-ons, as spike code. It should be re-run once #184 lands. Recommendations, which the measured costs will confirm or reorder:
+Clockgrove's product renderer (clockgrove/clockgrove#184 in progress) provides bloom (three's `BloomNode`) and a three-tier `SCENE_QUALITY` table inside its scene adapter. Neither can be imported without the whole adapter, so the lab builds every effect itself, from three's own add-ons, as spike code. It should be re-run once #184 lands. Recommendations, which the measured costs will confirm or reorder:
 
 | Effect | Recommendation |
 | --- | --- |
@@ -110,7 +110,7 @@ The product renderer at the pinned Clockgrove commit (clockgrove/clockgrove#184 
 ## How to run it
 
 - **The public page:** `https://clockgrove.github.io/raccoon-world/quality-lab/`, once the Pages workflow is installed. This change can't write `.github/`, so the workflow is delivered as [`spikes/quality-lab/pages/pages.yml`](../../spikes/quality-lab/pages/pages.yml) for the owner session to copy to `.github/workflows/pages.yml` after merge (its Pages actions pinned to commit SHAs), with Pages set to deploy from GitHub Actions. Kirk approved publishing the lab publicly on 2026-11-11. It uses only the workflow's own token.
-- **Locally:** `bash scripts/clockgrove.sh fetch`, then `node spikes/quality-lab/scripts/serve.mjs serve` (a dev server on 127.0.0.1) or `node spikes/quality-lab/scripts/serve.mjs build` (the static site, in `$TMPDIR/quality-lab-site`).
+- **Locally:** `pnpm install`, then `node spikes/quality-lab/scripts/serve.mjs serve` (a dev server on 127.0.0.1) or `node spikes/quality-lab/scripts/serve.mjs build` (the static site, in `$TMPDIR/quality-lab-site`).
 - **URL options:** `?backend=webgl2`, `?preset=ultra|high|medium|low` (the starting preset; Medium by default), `?view=close`, `?state=night`, `?platform=phone|desktop` (overrides the device tier), `?ui=0`.
 - **After a run:** save the JSON from the results issue as `spikes/quality-lab/results/<device>.json`, then run `node spikes/quality-lab/scripts/report.mjs` to fill in the tables above.
 

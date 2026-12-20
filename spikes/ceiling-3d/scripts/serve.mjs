@@ -1,37 +1,36 @@
 // The 3D visual ceiling's Vite configuration (issue 34). The frame uses Clockgrove's stack (Three.js with WebGPU
-// and a WebGL2 fallback) at the version the pinned checkout locks, resolved inside that checkout's frozen install,
+// and a WebGL2 fallback) at the version the root package.json pins, resolved from the root install,
 // but none of Clockgrove's renderer: the page builds its own renderer, camera, lights and post-processing.
 //
 //   node spikes/ceiling-3d/scripts/serve.mjs build    production build into $TMPDIR (a compile check)
 //   node spikes/ceiling-3d/scripts/serve.mjs serve    serve the page on 127.0.0.1 and print its URL
 //
 // The page picks its backend from the URL: ?backend=webgl2 forces Three's WebGL2 backend (forceWebGL).
-// CLOCKGROVE_DIR names the checkout, as in scripts/clockgrove.sh (default: .clockgrove in this repository).
 import { readFile } from "node:fs/promises";
 import { realpathSync } from "node:fs";
+import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 export const spike = fileURLToPath(new URL("..", import.meta.url));
 export const repo = path.resolve(spike, "../..");
-export const pinned = path.resolve(process.env.CLOCKGROVE_DIR ?? path.join(repo, ".clockgrove"));
 /** Stevie: the #77 Meshy multi-image mesh in ship form (KTX2 + meshopt), CC BY 4.0 (Meshy Free plan). */
 export const STEVIE_GLB = path.join(repo, "references/stevie/77-3d/ship-meshy-fit.glb");
 /** The generated props (Meshy text-to-3D, CC BY 4.0), as references/ceiling-3d/provenance.json records them. */
 export const PROPS_DIR = path.join(repo, "references/ceiling-3d/props");
 
-/** The Three.js the pinned web app locks (0.187.0), by its real path so Vite serves one copy. */
-export function pinnedThree() {
-  return realpathSync(path.join(pinned, "apps/web/node_modules/three"));
+/** The root install's Three.js, by its real path so Vite serves one copy. */
+export function rootThree() {
+  return path.resolve(path.dirname(realpathSync(createRequire(import.meta.url).resolve("three"))), "..");
 }
 
-export async function pinnedVite() {
-  return import(pathToFileURL(path.join(pinned, "apps/web/node_modules/vite/dist/node/index.js")).href);
+export async function rootVite() {
+  return import("vite");
 }
 
 export function ceilingConfig() {
-  const three = pinnedThree();
+  const three = rootThree();
   const basis = path.join(three, "examples/jsm/libs/basis");
   const tmp = process.env.TMPDIR ?? os.tmpdir();
   return {
@@ -44,7 +43,6 @@ export function ceilingConfig() {
         { find: /^three\/webgpu$/u, replacement: path.join(three, "build/three.webgpu.js") },
         { find: /^three\/tsl$/u, replacement: path.join(three, "build/three.tsl.js") },
         { find: /^three\/addons\//u, replacement: `${path.join(three, "examples/jsm")}/` },
-        { find: /^@pin\//u, replacement: `${pinned}/` },
       ],
     },
     server: { host: "127.0.0.1", port: 0, fs: { strict: false } },
@@ -93,7 +91,7 @@ export function ceilingConfig() {
 }
 
 export async function serve() {
-  const { createServer } = await pinnedVite();
+  const { createServer } = await rootVite();
   const server = await createServer(ceilingConfig());
   await server.listen();
   const { port } = server.httpServer.address();
@@ -103,7 +101,7 @@ export async function serve() {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [command] = process.argv.slice(2);
   if (command === "build") {
-    const { build } = await pinnedVite();
+    const { build } = await rootVite();
     await build(ceilingConfig());
     console.log("ceiling-3d: built");
   } else if (command === "serve") {

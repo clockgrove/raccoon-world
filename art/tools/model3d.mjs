@@ -17,14 +17,10 @@
 // A manifest that declares side files (model.groom, model.textures, model.eyes) is checked by this
 // world's own checks in model3d-sidefiles.mjs instead, with its codes, until clockgrove/clockgrove#305.
 //
-// validate otherwise first maps the manifest and runs the pinned `clockgrove-assets validate` (CLOCKGROVE_COMMIT,
-// checkout in .clockgrove or CLOCKGROVE_DIR) on a throwaway world whose model target is the desktop
-// tier's budget for the kind (model3d.tiers.desktop.<kind>). The platform's checks (container, measures,
-// budgets, content hash, bounds shape, provenance, grant) are not repeated here. If Clockgrove refuses,
-// its lines are printed as `refused <code>: <line>` with its own stable codes (MODEL_BUDGET_EXCEEDED,
-// ASSET_MANIFEST_INVALID, ...) and nothing else runs. If it accepts, only this world's checks run.
+// Every other manifest runs this world's own checks only. Clockgrove's asset validator (container, measures,
+// budgets, content hash, bounds shape) is not published, so that platform step is skipped and says so.
 //
-// validate exits 0 accepted, 1 refused, 2 usage, unreadable input or no Clockgrove checkout. profile
+// validate exits 0 accepted, 1 refused, 2 usage or unreadable input. profile
 // exits 0 good, 1 problems.
 //
 // The hand-off stays format-neutral: an uncompressed .glb with PNG or JPEG textures inside the pixel
@@ -43,10 +39,8 @@
 //   profile problems (checkProfile)
 //     profile:format, profile:units, profile:budgets, profile:tiers, profile:lods,
 //     profile:handoff, profile:rig, profile:clip-sets, profile:groom
-import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { dirname, isAbsolute, join, resolve } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { ACCEPTED_MEDIA, BUDGET_KEYS, declaresSideFiles, heightProblems, imageBytes, parseGlb, sha256, sniffMediaType, tierLevelChecks, validateSideFileModel } from "./model3d-sidefiles.mjs";
@@ -236,83 +230,19 @@ export function modelTarget(profile, kind, manifest) {
   return { version: 1, limits: pick(profile.model3d?.tiers?.desktop?.[kind]), ...(Object.keys(tiers).length > 0 ? { tiers } : {}) };
 }
 
-// --- Clockgrove's validation ---
-
-const ROOT = resolve(import.meta.dirname, "../..");
-
-/**
- * Runs the pinned `clockgrove-assets validate` on a throwaway world, with the level files beside the
- * .glb. Returns its problem lines as refusals, except a tier budget Clockgrove finds exceeded on a tier
- * whose status is not "measured": that is the tier:<tier>:<key> flag, pending the tier's measurement.
- */
-function clockgroveRefusals({ profile, manifest, glb, kind, readBytes }) {
-  const pin = readFileSync(join(ROOT, "CLOCKGROVE_COMMIT"), "utf8").trim();
-  const dir = process.env.CLOCKGROVE_DIR ?? join(ROOT, ".clockgrove");
-  const pinFile = join(dir, ".raccoon-world-pin");
-  if (!existsSync(pinFile) || readFileSync(pinFile, "utf8").trim() !== pin) {
-    throw new UsageError(`no Clockgrove ${pin} checkout in ${dir}; run bash scripts/clockgrove.sh fetch`);
-  }
-  const world = mkdtempSync(join(tmpdir(), "model3d-"));
-  try {
-    const path = manifest?.source?.path;
-    if (typeof path !== "string" || path === "" || isAbsolute(path) || path.split(/[\\/]/).includes("..")) {
-      throw new UsageError(`source.path ${JSON.stringify(path)} is not a relative path inside the world`);
-    }
-    mkdirSync(dirname(join(world, path)), { recursive: true });
-    writeFileSync(join(world, path), glb);
-    for (const level of (chainLevels(manifest) ?? []).slice(1)) {
-      const bytes = typeof level.path === "string" && !isAbsolute(level.path) && !level.path.split(/[\\/]/).includes("..") ? readBytes(level.path) : undefined;
-      if (!bytes) continue; // Clockgrove refuses the missing file (MODEL_SOURCE_REQUIRED)
-      mkdirSync(dirname(join(world, level.path)), { recursive: true });
-      writeFileSync(join(world, level.path), bytes);
-    }
-    mkdirSync(join(world, "reference"), { recursive: true });
-    writeFileSync(join(world, "reference/model-target.json"), JSON.stringify(modelTarget(profile, kind, manifest), null, 2));
-    writeFileSync(join(world, "model.json"), JSON.stringify(toClockgroveManifest(manifest), null, 2));
-    const run = spawnSync(process.execPath, [join(dir, "packages/assets/bin/clockgrove-assets.mjs"), "validate", join(world, "model.json"), "--world", world], {
-      encoding: "utf8",
-      env: { ...process.env, NODE_NO_WARNINGS: "1" },
-    });
-    if (run.status === 0) return { refusals: [], flags: [] };
-    if (run.status !== 1) throw new UsageError(`clockgrove-assets exited ${run.status}: ${run.stderr || run.error?.message || ""}`.trim());
-    // The pinned Clockgrove has no structured result: `clockgrove-assets validate` (and its library
-    // validateModel) give each problem only as a line `<asset>/model: <CODE>: <detail>`. So a pending tier's
-    // MODEL_BUDGET_EXCEEDED is told from a refusal by reading that line, until Clockgrove gives a structured
-    // result (code, tier, metric, actual, limit, level) to read instead (issue 142's Clockgrove follow-up).
-    const lines = run.stderr.split("\n").map((l) => l.trim()).filter(Boolean);
-    const refusals = [];
-    const flags = [];
-    for (const line of lines) {
-      const tier = /MODEL_BUDGET_EXCEEDED: ([A-Za-z0-9_-]+)\.([A-Za-z]+): (\d+) exceeds (\d+)( \(level (\d+)\))?/.exec(line);
-      const status = tier ? profile.model3d?.tiers?.[tier[1]]?.status : undefined;
-      if (tier && status !== undefined && status !== "measured") {
-        flags.push({
-          code: `tier:${tier[1]}:${tier[2]}`,
-          detail: `level ${tier[6] ?? 0}: ${tier[2]} ${tier[3]} over the ${tier[1]} ${kind} budget of ${tier[4]}; the LOD chain must bring it within (${tier[1]} status: ${status}; clockgrove-assets validate)`,
-        });
-      } else {
-        refusals.push({ code: /\b([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)\b/.exec(line)?.[1] ?? "CLOCKGROVE_REFUSED", detail: line, platform: true });
-      }
-    }
-    return { refusals, flags };
-  } finally {
-    rmSync(world, { recursive: true, force: true });
-  }
-}
-
 class UsageError extends Error {}
 
 // --- one model against the profile ---
 
 /**
- * Validates a written model: Clockgrove first, then the checks only this world makes. A manifest that
+ * Validates a written model with this world's own checks. A manifest that
  * declares side files (Stevie's committed look-dev model) is refused by Clockgrove until
  * clockgrove/clockgrove#305, so it keeps this world's own checks (model3d-sidefiles.mjs) instead.
  */
 export function validateModel({ profile, manifest, glb, templateBytes, kind = "character", readBytes = () => undefined, heightM }) {
   if (declaresSideFiles(manifest)) return { ...validateSideFileModel({ profile, manifest, glb, templateBytes, kind, readBytes, heightM }), route: "world-side" };
-  const { refusals, flags } = clockgroveRefusals({ profile, manifest, glb, kind, readBytes });
-  if (refusals.length > 0) return { accepted: false, refusals, flags, route: "clockgrove" };
+  const refusals = [];
+  const flags = [];
   const refuse = (code, detail) => refusals.push({ code, detail });
   const m = profile.model3d ?? {};
 
@@ -367,15 +297,15 @@ export function validateModel({ profile, manifest, glb, templateBytes, kind = "c
     }
   }
 
-  // Clockgrove checked every tier's levels; this world checks only tiers that draw their own level files.
-  const levelChecks = tierLevelChecks({ profile, manifest, kind, measured: manifest?.model ?? {}, readBytes, tiers: (tier) => ownTierLevels(manifest?.model, tier) });
+  // Clockgrove's validator is not published, so this world checks every tier's levels.
+  const levelChecks = tierLevelChecks({ profile, manifest, kind, measured: manifest?.model ?? {}, readBytes });
   refusals.push(...levelChecks.refusals);
   flags.push(...levelChecks.flags);
   for (const family of set.required) {
     if (!glbNames.includes(family)) flags.push({ code: `clip-missing:${family}`, detail: `no "${family}" clip in the model; never faked` });
   }
 
-  return { accepted: refusals.length === 0, refusals, flags, route: "clockgrove" };
+  return { accepted: refusals.length === 0, refusals, flags, route: "world" };
 }
 
 // --- command line ---
@@ -447,7 +377,7 @@ function cli(argv) {
     } else {
       console.log(result.accepted ? "accepted" : "refused");
       if (result.route === "world-side") console.log("platform: not run; the manifest declares side files, which Clockgrove refuses until clockgrove/clockgrove#305, so this world's own checks ran");
-      else if (result.accepted || !result.refusals.some((r) => r.platform)) console.log(`platform: accepted by clockgrove-assets validate at ${readFileSync(join(ROOT, "CLOCKGROVE_COMMIT"), "utf8").trim()}`);
+      else console.log("platform: not run; Clockgrove's validator is not published, so only this world's own checks ran");
       for (const r of result.refusals) console.log(`refused ${r.code}: ${r.detail}`);
       for (const f of result.flags) console.log(`flag ${f.code}: ${f.detail}`);
     }

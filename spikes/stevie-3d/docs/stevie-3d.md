@@ -104,5 +104,5 @@ beside Jimothy's sheet. The results, the costs and the likeness findings are in 
 - **Assetgrove sheet import:** run clockgrove/assetgrove's sheet import on the identity sheet. Compare its frames
   with the spike's plain crop (`atlas-sheet-albedo.png` in the output), and post the result.
 
-CI (`tests/ci/stevie-3d.journey.browser.test.mjs`, SwiftShader) checks only that the page builds and renders. Every arm
+The page's browser journey test is not in this repository, so nothing in CI builds or renders the page. Every arm
 must render every declared shot in both states, at the declared PNG size, with matching recorded hashes.

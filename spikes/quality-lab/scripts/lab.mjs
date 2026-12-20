@@ -25,8 +25,9 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import http from "node:http";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
-import { buildSite, pinned, repo, SITE } from "./serve.mjs";
+import { buildSite, repo, SITE } from "./serve.mjs";
 import { clearlyDifferent, notBlank, pictureDetail, pictureDiff, samePicture, worstTileOn } from "./picture.mjs";
 
 const SWIFTSHADER_FLAGS = [
@@ -38,7 +39,7 @@ const SWIFTSHADER_FLAGS = [
   "--use-vulkan=swiftshader",
 ];
 
-const { chromium } = await import(pathToFileURL(path.join(pinned, "node_modules/playwright/index.mjs")).href);
+const { chromium } = await import("playwright");
 const { sweepSteps, PRESETS, MOTIONS } = await import(pathToFileURL(path.join(repo, "spikes/quality-lab/src/config.ts")).href);
 
 function parseArgs(argv) {
@@ -56,7 +57,7 @@ function parseArgs(argv) {
 function ensureChromium() {
   if (existsSync(chromium.executablePath())) return;
   console.log("lab: Playwright's Chromium is missing; installing it");
-  const result = spawnSync(process.execPath, [path.join(pinned, "node_modules/playwright/cli.js"), "install", "chromium"], { stdio: "inherit" });
+  const result = spawnSync(process.execPath, [path.join(path.dirname(createRequire(import.meta.url).resolve("playwright/package.json")), "cli.js"), "install", "chromium"], { stdio: "inherit" });
   if (result.status !== 0) throw new Error("could not install Playwright's Chromium (see output above)");
 }
 

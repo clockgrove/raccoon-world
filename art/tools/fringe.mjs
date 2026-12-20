@@ -141,7 +141,7 @@ export function stripBackgrounds(provenance, count) {
 }
 
 /**
- * The matting-fringe QA of one written asset, as the profile's validator runs it (scripts/validate-asset.sh): the
+ * The matting-fringe QA of one written asset, as the profile's validator runs it: the
  * manifest's strip, split into its frames, each against the background its provenance sidecar records. A strip with no
  * sidecar, or no matte record, was not matted from a flat background: nothing to check.
  */
