@@ -19,7 +19,7 @@ Clockgrove's asset validator, deploy gate and golden-scene tools are not publish
 
 `art/README.md` records why each value was chosen.
 
-The shared files (the bible, both target profiles) start with Assetgrove's format line (`format: assetgrove-style-bible/1`, `"format": "assetgrove-target-profile/1"`). `assetgrove migrate <file> --kind <kind>` adds the line to a file that lacks it. The bible's `referenceLicense` is `NOASSERTION`: the references are the owner's photos, generated turnarounds and a mockup, and nothing is gated on the value. A reference may carry its own `license`. The bible's prompts must not use a phrase from Assetgrove's prompt-policy blocklist (`policy/blocklist.json` in the pinned checkout, for example `imitate` or `inspired by`); a run that finds one stops with exit 9 `prompt_refused` before any call.
+The shared files (the bible, both target profiles) start with Assetgrove's format line (`format: assetgrove-style-bible/1`, `"format": "assetgrove-target-profile/2"`). The bible's `referenceLicense` is `NOASSERTION`: the references are the owner's photos, generated turnarounds and a mockup, and nothing is gated on the value. A reference may carry its own `license`. The bible's prompts must not use a phrase from Assetgrove's prompt-policy blocklist (`policy/blocklist.json` in the pinned checkout, for example `imitate` or `inspired by`); a run that finds one stops with exit 9 `prompt_refused` before any call.
 
 Check everything offline, with no key and no spend:
 
@@ -39,7 +39,7 @@ The owner's file looks like this:
 
 ```json
 {
-  "format": "assetgrove-settings/1",
+  "format": "assetgrove-settings/2",
   "providers": {
     "vercel-ai-gateway": { "limit": { "kind": "key-budget", "usd": 25, "period": "monthly" } },
     "tripo": { "limit": { "kind": "prepaid", "usd": 20 } }

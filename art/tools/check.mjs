@@ -116,7 +116,7 @@ let settingsDir;
 const approved = new Map();
 async function writeSettings(file, routes) {
   const settings = {
-    format: "assetgrove-settings/1",
+    format: "assetgrove-settings/2",
     stateDir: join(settingsDir, "state"),
     headless: { operator: "ci:clockgrove/raccoon-world" },
     providers: { scripted: { limit: { kind: "prepaid", usd: 100 } } },
