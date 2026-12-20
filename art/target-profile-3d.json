@@ -1,5 +1,5 @@
 {
-  "format": "assetgrove-target-profile/1",
+  "format": "assetgrove-target-profile/2",
   "name": "raccoon-world-3d",
   "license": "MIT",
   "acceptedLicenses": [],
@@ -25,7 +25,7 @@
       "container": "glb",
       "compression": "none required; EXT_meshopt_compression and KHR_draco_mesh_compression are not expected",
       "textureMediaTypes": ["image/png", "image/jpeg"],
-      "ktx2": "not required",
+      "ktx2": false,
       "clipFields": {
         "name": "name",
         "durationMs": "durationMs",
