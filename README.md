@@ -29,7 +29,7 @@ What's here:
 
 Raccoon World uses Clockgrove the way any third party does: from published npm packages at exact versions in [`package.json`](package.json) and [`pnpm-lock.yaml`](pnpm-lock.yaml), never from an engine checkout. The world-pack check comes from [`clockgrove`](https://www.npmjs.com/package/clockgrove), Clockgrove's world toolchain, with the `wrangler` version it requires for its Node-and-workerd comparison. CI's required `ci` check, Pendulum's validation and a local run all run the same command.
 
-From a fresh clone, with only Node.js 24.21.0 (as in [`mise.toml`](mise.toml)) and pnpm installed (`corepack enable` gives you the `packageManager` version):
+From a fresh clone, with only Node.js 26.15.0 (as in [`mise.toml`](mise.toml)) and pnpm installed (`corepack enable` gives you the `packageManager` version):
 
 ```sh
 pnpm install
