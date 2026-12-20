@@ -1,15 +1,16 @@
 // Stevie for the 3D look proof (issue 26): the #77 Meshy multi-image mesh in ship form (ship-meshy-fit.glb,
 // CC BY 4.0, "3D model generated with Meshy (meshy.ai)"), with the #77 spike's quadruped skeleton fitted at
-// load (fit.ts) and its procedural idle and walk clips, restyled to the slice's look: a flat, four-tone storybook albedo (look.ts flatAlbedo) and a smoothed-hull outline.
+// load (fit.ts) and its procedural idle and walk clips, restyled by each user (spikes/ceiling-3d/src/stevie.ts).
 // Meshy's own rig is a humanoid skeleton whose walk rears the raccoon up and tears the mesh (#77), so it is
 // not used. Joints and clips are those of spikes/stevie-3d/src/stevie/model.ts.
 import * as THREE from "three/webgpu";
-import { fitRig, type Joint, type V3 } from "./fit.ts";
-import { HEADING_YAW, STEVIE_HEIGHT, normalRotation, outline, setYaw, surface } from "./look.ts";
+import type { Joint, V3 } from "./fit.ts";
 
 // biome-ignore lint/suspicious/noExplicitAny: three objects crossing the GLTF loader boundary.
 type Any = any;
 export type StevieClip = "idle" | "walk";
+/** Stevie's height (the #77 ship form's 0.53 m). */
+const STEVIE_HEIGHT = 0.53;
 
 /** Joints in yard axes (x forward, y left, z up), metres, at rest (model.ts JOINTS). */
 export const JOINTS: readonly Joint[] = [
@@ -149,154 +150,4 @@ export function yardGeometry(mesh: Any) {
   geometry.translate(-(box.max.x + box.min.x) / 2, -(box.max.y + box.min.y) / 2, -box.min.z);
   geometry.scale(scale, scale, scale);
   return geometry;
-}
-
-/**
- * The outline's simplified hull: a copy of the geometry whose normals are pushed-out directions smoothed over
- * the surface (welded across UV seams, then `passes` rounds of neighbour averaging), so the 1.25 px edge
- * follows his silhouette like the props' hull directions instead of speckling across every fur-scale normal.
- */
-function hullGeometry(geometry: Any, passes = 8) {
-  const hull = geometry.clone();
-  const position = hull.getAttribute("position");
-  const normal = hull.getAttribute("normal");
-  const count = position.count;
-  const weld: Any = new Int32Array(count);
-  const keys = new Map<string, number>();
-  for (let i = 0; i < count; i++) {
-    const key = [position.getX(i), position.getY(i), position.getZ(i)].map((c: number) => Math.round(c * 1e4)).join(",");
-    const at = keys.get(key);
-    weld[i] = at ?? i;
-    if (at === undefined) keys.set(key, i);
-  }
-  let dir: Any = new Float32Array(count * 3);
-  for (let i = 0; i < count; i++) {
-    const w = weld[i] * 3;
-    dir[w] += normal.getX(i);
-    dir[w + 1] += normal.getY(i);
-    dir[w + 2] += normal.getZ(i);
-  }
-  const neighbours: Any = Array.from({ length: count }, () => new Set<number>());
-  const index = hull.getIndex();
-  const tri = (k: number) => weld[index ? index.getX(k) : k];
-  for (let k = 0; k + 2 < (index ? index.count : count); k += 3) {
-    const [a, b, c] = [tri(k), tri(k + 1), tri(k + 2)];
-    neighbours[a].add(b).add(c);
-    neighbours[b].add(a).add(c);
-    neighbours[c].add(a).add(b);
-  }
-  for (let pass = 0; pass < passes; pass++) {
-    const next = new Float32Array(dir);
-    for (let i = 0; i < count; i++) {
-      if (weld[i] !== i) continue;
-      for (const j of neighbours[i]) {
-        next[i * 3] += dir[j * 3];
-        next[i * 3 + 1] += dir[j * 3 + 1];
-        next[i * 3 + 2] += dir[j * 3 + 2];
-      }
-    }
-    dir = next;
-  }
-  const out = new Float32Array(count * 3);
-  const v = new THREE.Vector3();
-  for (let i = 0; i < count; i++) {
-    const w = weld[i] * 3;
-    v.set(dir[w], dir[w + 1], dir[w + 2]);
-    if (v.lengthSq() < 1e-12) v.set(normal.getX(i), normal.getY(i), normal.getZ(i));
-    v.normalize();
-    out.set([v.x, v.y, v.z], i * 3);
-  }
-  hull.setAttribute("normal", new THREE.Float32BufferAttribute(out, 3));
-  return hull;
-}
-
-export interface Stevie {
-  /** The heading group: place it at Stevie's spot in yard metres; it turns about z. */
-  readonly root: Any;
-  readonly metrics: Record<string, unknown>;
-  pose(clip: StevieClip, heading: string, seconds: number): void;
-  dispose(): void;
-}
-
-/** What loadStevie uses of a renderer context: the glTF loader and the abort signal. */
-type LoadContext = {
-  loaders(options: { basis: string; draco: string }): Promise<{ gltf: { loadAsync(url: string): Promise<Any> } }>;
-  signal: AbortSignal;
-};
-
-export async function loadStevie(context: LoadContext, url: string): Promise<Stevie> {
-  const started = performance.now();
-  const { gltf } = await context.loaders({ basis: "/decoders/basis/", draco: "/decoders/draco/" });
-  const loaded = await gltf.loadAsync(url);
-  context.signal.throwIfAborted();
-  const loadMs = performance.now() - started;
-  let source: Any;
-  loaded.scene.traverse((node: Any) => {
-    if (!source && node.isMesh) source = node;
-  });
-  if (!source) throw new Error("Stevie's glTF holds no mesh");
-  const map = source.material.map;
-  const geometry = yardGeometry(source);
-  source.geometry.dispose();
-  const fitStarted = performance.now();
-  const rig = fitRig(geometry, JOINTS);
-  geometry.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(rig.skinIndex, 4));
-  geometry.setAttribute("skinWeight", new THREE.Float32BufferAttribute(rig.skinWeight, 4));
-  const at = (name: string) => rig.joints.find((j) => j.name === name)?.at ?? ([0, 0, 0] as V3);
-  const [hips, rootAt] = [at("hips"), at("root")];
-  const animation = clips([hips[0] - rootAt[0], hips[1] - rootAt[1], hips[2] - rootAt[2]]);
-  const fitMs = performance.now() - fitStarted;
-
-  const normal = normalRotation(HEADING_YAW["three-quarter"]);
-  const bones = buildBones(rig.joints);
-  const skeleton = new THREE.Skeleton(bones);
-  const body = new THREE.SkinnedMesh(geometry, surface({ map, roughness: 0.9, normal }));
-  body.name = "stevie-body";
-  body.add(bones[0]);
-  body.updateMatrixWorld(true);
-  body.bind(skeleton);
-  const hullShape = hullGeometry(geometry);
-  const hull = new THREE.SkinnedMesh(hullShape, outline("normal"));
-  hull.name = "stevie-outline";
-  hull.bind(skeleton, body.bindMatrix);
-  body.add(hull);
-  body.frustumCulled = false;
-  hull.frustumCulled = false;
-  const root = new THREE.Group();
-  root.name = "stevie";
-  root.add(body);
-
-  const mixer = new THREE.AnimationMixer(body);
-  const actions = { idle: mixer.clipAction(animation.idle), walk: mixer.clipAction(animation.walk) };
-  const index = geometry.getIndex();
-  return {
-    root,
-    metrics: {
-      source: "references/stevie/77-3d/ship-meshy-fit.glb",
-      triangles: (index?.count ?? geometry.getAttribute("position").count) / 3,
-      vertices: geometry.getAttribute("position").count,
-      joints: rig.joints.length,
-      texture: map?.image ? `${map.image.width}×${map.image.height} KTX2` : "none",
-      clips: [animation.idle, animation.walk].map((c) => ({ name: c.name, seconds: c.duration, tracks: c.tracks.length })),
-      rig: rig.notes,
-      loadMs: Math.round(loadMs),
-      fitMs: Math.round(fitMs),
-    },
-    pose(clip, heading, seconds) {
-      for (const [name, action] of Object.entries(actions)) {
-        if (name === clip) action.play();
-        else action.stop();
-      }
-      mixer.setTime(seconds % animation[clip].duration);
-      const yaw = HEADING_YAW[heading] ?? 0;
-      root.rotation.z = yaw;
-      setYaw(normal, yaw);
-    },
-    dispose() {
-      mixer.stopAllAction();
-      mixer.uncacheRoot(body);
-      loaded.scene.traverse((node: Any) => node.material?.dispose?.());
-      hullShape.dispose();
-    },
-  };
 }
