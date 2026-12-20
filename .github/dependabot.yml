@@ -5,6 +5,30 @@
 # render it again when a manifest or lockfile appears in a new directory.
 version: 2
 updates:
+  # The world's own dependencies: Clockgrove's published packages (#235), the wrangler peer their pack check
+  # pins exactly, and the spikes' Three, Vite and Playwright. A Clockgrove release and its wrangler move in one
+  # reviewed PR (not auto-merged): a new engine can change goldens, which a person reviews.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      clockgrove:
+        applies-to: version-updates
+        patterns: ["clockgrove", "@clockgrove/*", "create-clockgrove", "wrangler"]
+      minor-and-patch:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
+      majors:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [major]
+      npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
   - package-ecosystem: npm
     directory: /spikes/stevie-3d
     schedule:

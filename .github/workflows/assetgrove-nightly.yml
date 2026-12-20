@@ -30,14 +30,11 @@ jobs:
           persist-credentials: false
           lfs: true
 
-      - name: Set up Clockgrove's Node.js
+      - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24.21.0
           package-manager-cache: false
-
-      - name: Fetch and install the pinned Clockgrove
-        run: bash scripts/clockgrove.sh fetch
 
       - name: Point the Assetgrove pin at Assetgrove's main (this runner only)
         id: pin
