@@ -118,7 +118,9 @@
         "texture_size": 2048,
         "decimation_target": 50000,
         "seed": 1,
-        "views": ["media/turnaround-three-quarter.png"]
+        "views": [
+          "media/turnaround-three-quarter.png"
+        ]
       },
       "reservedUsd": 0.3,
       "licence": "fal.ai's model page and terms are not reachable from the sandbox (egress allows only fal's API and media hosts); the maintainer re-checks them before relying on the licence",
@@ -148,7 +150,9 @@
         "texture_size": 2048,
         "decimation_target": 50000,
         "seed": 2,
-        "views": ["media/turnaround-three-quarter.png"]
+        "views": [
+          "media/turnaround-three-quarter.png"
+        ]
       },
       "reservedUsd": 0.35,
       "licence": "fal.ai's model page and terms are not reachable from the sandbox (egress allows only fal's API and media hosts); the maintainer re-checks them before relying on the licence",
@@ -209,7 +213,14 @@
         "n": 1,
         "prompt": "The attached images are all the same raccoon character, Stevie: the first is his whole sprite sheet and the others are single frames from it. Draw a clean character turnaround of exactly this character for 3D modelling, keeping his identity above all. His identity: a ROUND, HUNCHED, CHUBBY body, the back arched high into a dome so the body is almost a ball, the head held low and forward at the front of the dome, short stocky legs; a BIG, very FLUFFY, thick tail nearly as wide as his body, with bold alternating dark-brown and tan rings; the black eye mask, white brows and white muzzle, round dark glossy eyes with a soft friendly look, small rounded ears with pale rims; warm grey-brown fluffy fur with a lighter tan underside, dark brown paws. Soft painterly storybook illustration finish, the same as the sprite sheet. Do NOT make him lean, long-bodied, upright or naturalistic, and do NOT give him a thin tail. Layout: four full-body views in one 2x2 grid, each centred in its own quarter with a wide margin: top-left FRONT view (facing the viewer), top-right THREE-QUARTER front view (facing front-left), bottom-left SIDE profile (facing left), bottom-right BACK view. Neutral standing pose on all four legs, all four paws on one ground line, tail curving out behind, not crossing the body. Same size in every view. Flat, even, shadowless light: no cast shadow, no ground shadow, no rim light, no orange fringe. Plain uniform light grey background. No text, no numbers, no labels, no grid lines.",
         "image": "docs/design/reference/stevie-sprite-sheet.png sha256 ec4ef883287b4f08b13008abd0381f6932d1c0c1631c75d81efe1b5a00ecffd4",
-        "referenceFrames": [0, 8, 16, 25, 39, 49]
+        "referenceFrames": [
+          0,
+          8,
+          16,
+          25,
+          39,
+          49
+        ]
       },
       "reservedUsd": 0.5,
       "startedAt": "2026-11-08T07:02:04.296Z",
@@ -384,6 +395,194 @@
         }
       ],
       "minutes": 0.53
+    },
+    {
+      "id": "roles-meshy-rig-rigged_character.glb-1797819004388",
+      "step": "bone and clip roles (one model call)",
+      "provider": "Vercel AI Gateway",
+      "model": "anthropic/claude-sonnet-5.5",
+      "endpoint": "Vercel AI Gateway through the AI SDK gateway provider (/v4/ai), relayed by the Pendulum run's gateway proxy",
+      "parameters": {
+        "file": "meshy-rig-rigged_character.glb",
+        "sha256": "eb1791deb1f1aab95a4d99f1fecdebd8259b63bd3f6590c86b20d8e3a520f0ca"
+      },
+      "reservedUsd": 0.05,
+      "startedAt": "2026-12-21T02:10:04.393Z",
+      "status": "done",
+      "usage": {
+        "inputTokens": 1248,
+        "inputTokenDetails": {
+          "noCacheTokens": 1248,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0
+        },
+        "outputTokens": 190,
+        "outputTokenDetails": {
+          "textTokens": 67,
+          "reasoningTokens": 123
+        },
+        "totalTokens": 1438,
+        "raw": {
+          "service_tier": "standard",
+          "input_tokens": 1248,
+          "output_tokens": 190,
+          "output_tokens_details": {
+            "thinking_tokens": 123
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "speed": "standard"
+        }
+      },
+      "costUsd": 0.004396,
+      "costBasis": "the cost the AI Gateway reports in the response's provider metadata",
+      "minutes": 0.03
+    },
+    {
+      "id": "roles-meshy-rig-basic_animations-walking.glb-1797819006391",
+      "step": "bone and clip roles (one model call)",
+      "provider": "Vercel AI Gateway",
+      "model": "anthropic/claude-sonnet-5.5",
+      "endpoint": "Vercel AI Gateway through the AI SDK gateway provider (/v4/ai), relayed by the Pendulum run's gateway proxy",
+      "parameters": {
+        "file": "meshy-rig-basic_animations-walking.glb",
+        "sha256": "6caf04a4b80475a4c937d260342d857367f16e3446df65c87ecd00f583f79ff2"
+      },
+      "reservedUsd": 0.05,
+      "startedAt": "2026-12-21T02:10:06.396Z",
+      "status": "done",
+      "usage": {
+        "inputTokens": 1249,
+        "inputTokenDetails": {
+          "noCacheTokens": 1249,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0
+        },
+        "outputTokens": 81,
+        "outputTokenDetails": {
+          "textTokens": 81,
+          "reasoningTokens": 0
+        },
+        "totalTokens": 1330,
+        "raw": {
+          "service_tier": "standard",
+          "input_tokens": 1249,
+          "output_tokens": 81,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "speed": "standard"
+        }
+      },
+      "costUsd": 0.003308,
+      "costBasis": "the cost the AI Gateway reports in the response's provider metadata",
+      "minutes": 0.02
+    },
+    {
+      "id": "roles-tripo-rig-model_url.glb-1797819007657",
+      "step": "bone and clip roles (one model call)",
+      "provider": "Vercel AI Gateway",
+      "model": "anthropic/claude-sonnet-5.5",
+      "endpoint": "Vercel AI Gateway through the AI SDK gateway provider (/v4/ai), relayed by the Pendulum run's gateway proxy",
+      "parameters": {
+        "file": "tripo-rig-model_url.glb",
+        "sha256": "0e2fd5f51b3b62423f35c6b77b8e3a765c0672d269cd289eb113275538a58cf2"
+      },
+      "reservedUsd": 0.05,
+      "startedAt": "2026-12-21T02:10:07.660Z",
+      "status": "done",
+      "usage": {
+        "inputTokens": 2120,
+        "inputTokenDetails": {
+          "noCacheTokens": 2120,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0
+        },
+        "outputTokens": 554,
+        "outputTokenDetails": {
+          "textTokens": 87,
+          "reasoningTokens": 467
+        },
+        "totalTokens": 2674,
+        "raw": {
+          "service_tier": "standard",
+          "input_tokens": 2120,
+          "output_tokens": 554,
+          "output_tokens_details": {
+            "thinking_tokens": 467
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "speed": "standard"
+        }
+      },
+      "costUsd": 0.00978,
+      "costBasis": "the cost the AI Gateway reports in the response's provider metadata",
+      "minutes": 0.07
+    },
+    {
+      "id": "roles-tripo-walk-model_url.glb-1797819011872",
+      "step": "bone and clip roles (one model call)",
+      "provider": "Vercel AI Gateway",
+      "model": "anthropic/claude-sonnet-5.5",
+      "endpoint": "Vercel AI Gateway through the AI SDK gateway provider (/v4/ai), relayed by the Pendulum run's gateway proxy",
+      "parameters": {
+        "file": "tripo-walk-model_url.glb",
+        "sha256": "4927c226d0c7d2a1ce5e7657360bac8ca8266778b3ea5043884146797d3c6b8f"
+      },
+      "reservedUsd": 0.05,
+      "startedAt": "2026-12-21T02:10:11.875Z",
+      "status": "done",
+      "usage": {
+        "inputTokens": 2140,
+        "inputTokenDetails": {
+          "noCacheTokens": 2140,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0
+        },
+        "outputTokens": 515,
+        "outputTokenDetails": {
+          "textTokens": 113,
+          "reasoningTokens": 402
+        },
+        "totalTokens": 2655,
+        "raw": {
+          "service_tier": "standard",
+          "input_tokens": 2140,
+          "output_tokens": 515,
+          "output_tokens_details": {
+            "thinking_tokens": 402
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "inference_geo": "global",
+          "speed": "standard"
+        }
+      },
+      "costUsd": 0.00943,
+      "costBasis": "the cost the AI Gateway reports in the response's provider metadata",
+      "minutes": 0.06
     }
   ],
   "files": {
@@ -553,7 +752,24 @@
           "step": "image to 3D and auto-rig (Meshy)",
           "minutes": 2.87
         }
-      ]
+      ],
+      "roles": {
+        "mapping": {
+          "clips": {
+            "idle": null,
+            "walk": null
+          },
+          "bones": {
+            "tail": [],
+            "spine": [],
+            "head": null
+          }
+        },
+        "model": null,
+        "call": null,
+        "answer": null,
+        "note": "no bones or clips: nothing to map, no call"
+      }
     },
     "meshy-rig-rigged_character.glb": {
       "call": "meshy-1794118719180",
@@ -582,7 +798,29 @@
           "step": "image to 3D and auto-rig (Meshy)",
           "minutes": 2.87
         }
-      ]
+      ],
+      "roles": {
+        "mapping": {
+          "clips": {
+            "idle": null,
+            "walk": null
+          },
+          "bones": {
+            "tail": [],
+            "spine": [
+              "Hips",
+              "Spine02",
+              "Spine01",
+              "Spine",
+              "neck"
+            ],
+            "head": "Head"
+          }
+        },
+        "model": "anthropic/claude-sonnet-5.5",
+        "call": "roles-meshy-rig-rigged_character.glb-1797819004388",
+        "answer": "{\"clips\":{\"idle\":null,\"walk\":null},\"bones\":{\"tail\":[],\"spine\":[\"Hips\",\"Spine02\",\"Spine01\",\"Spine\",\"neck\"],\"head\":\"Head\"}}"
+      }
     },
     "meshy-rig-basic_animations-walking.glb": {
       "call": "meshy-1794118719180",
@@ -611,7 +849,29 @@
           "step": "image to 3D and auto-rig (Meshy)",
           "minutes": 2.87
         }
-      ]
+      ],
+      "roles": {
+        "mapping": {
+          "clips": {
+            "idle": null,
+            "walk": "Armature|walking_man|baselayer"
+          },
+          "bones": {
+            "tail": [],
+            "spine": [
+              "Hips",
+              "Spine02",
+              "Spine01",
+              "Spine",
+              "neck"
+            ],
+            "head": "Head"
+          }
+        },
+        "model": "anthropic/claude-sonnet-5.5",
+        "call": "roles-meshy-rig-basic_animations-walking.glb-1797819006391",
+        "answer": "{\"clips\":{\"idle\":null,\"walk\":\"Armature|walking_man|baselayer\"},\"bones\":{\"tail\":[],\"spine\":[\"Hips\",\"Spine02\",\"Spine01\",\"Spine\",\"neck\"],\"head\":\"Head\"}}"
+      }
     },
     "meshy-rig-basic_animations-walking_armature.glb": {
       "call": "meshy-1794118719180",
@@ -709,7 +969,9 @@
         "texture_size": 2048,
         "decimation_target": 50000,
         "seed": 1,
-        "views": ["media/turnaround-three-quarter.png"]
+        "views": [
+          "media/turnaround-three-quarter.png"
+        ]
       },
       "costUsd": 0.3,
       "sha256": "47fae1d24256969051e5ad2a246ec138ad81ec7d30708d1b36f68d5da16c21ef",
@@ -730,7 +992,9 @@
         "texture_size": 2048,
         "decimation_target": 50000,
         "seed": 2,
-        "views": ["media/turnaround-three-quarter.png"]
+        "views": [
+          "media/turnaround-three-quarter.png"
+        ]
       },
       "costUsd": 0.35,
       "sha256": "0908ec7874956193de150541869d63d2ac3f436804e0b6040f89ab0aa1a7d5cf",
@@ -740,7 +1004,24 @@
           "step": "image to 3D (fal.ai TRELLIS.2)",
           "minutes": 2.83
         }
-      ]
+      ],
+      "roles": {
+        "mapping": {
+          "clips": {
+            "idle": null,
+            "walk": null
+          },
+          "bones": {
+            "tail": [],
+            "spine": [],
+            "head": null
+          }
+        },
+        "model": null,
+        "call": null,
+        "answer": null,
+        "note": "no bones or clips: nothing to map, no call"
+      }
     },
     "preview-fal-fit-walk.png": {
       "provider": "none (sandbox)",
@@ -852,7 +1133,30 @@
           "step": "image to 3D and auto-rig (Tripo)",
           "minutes": 0.53
         }
-      ]
+      ],
+      "roles": {
+        "mapping": {
+          "clips": {
+            "idle": null,
+            "walk": null
+          },
+          "bones": {
+            "tail": [
+              "bone_19",
+              "bone_20",
+              "bone_21"
+            ],
+            "spine": [
+              "tripo::Spine_0",
+              "tripo::Spine_1"
+            ],
+            "head": "tripo::Head_0"
+          }
+        },
+        "model": "anthropic/claude-sonnet-5.5",
+        "call": "roles-tripo-rig-model_url.glb-1797819007657",
+        "answer": "{\"clips\":{\"idle\":null,\"walk\":null},\"bones\":{\"tail\":[\"bone_19\",\"bone_20\",\"bone_21\"],\"spine\":[\"tripo::Spine_0\",\"tripo::Spine_1\"],\"head\":\"tripo::Head_0\"}}"
+      }
     },
     "tripo-walk-model_url.glb": {
       "call": "tripo-1794122326092",
@@ -880,7 +1184,31 @@
           "step": "image to 3D and auto-rig (Tripo)",
           "minutes": 0.53
         }
-      ]
+      ],
+      "roles": {
+        "mapping": {
+          "clips": {
+            "idle": null,
+            "walk": "preset:quadruped:walk"
+          },
+          "bones": {
+            "tail": [
+              "bone_19",
+              "bone_20",
+              "bone_21"
+            ],
+            "spine": [
+              "tripo::0_Right_Limb_0",
+              "tripo::Spine_0",
+              "tripo::Spine_1"
+            ],
+            "head": "tripo::Head_0"
+          }
+        },
+        "model": "anthropic/claude-sonnet-5.5",
+        "call": "roles-tripo-walk-model_url.glb-1797819011872",
+        "answer": "{\"clips\":{\"idle\":null,\"walk\":\"preset:quadruped:walk\"},\"bones\":{\"tail\":[\"bone_19\",\"bone_20\",\"bone_21\"],\"spine\":[\"tripo::0_Right_Limb_0\",\"tripo::Spine_0\",\"tripo::Spine_1\"],\"head\":\"tripo::Head_0\"}}"
+      }
     },
     "preview-tripo-provider-render.png": {
       "provider": "Tripo",
