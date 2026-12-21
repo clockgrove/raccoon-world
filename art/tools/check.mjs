@@ -916,6 +916,19 @@ async function checkModel3d() {
   }
 }
 
+/** A JSON-only GLB: enough structure for the content checks, no geometry bytes. */
+const glb = (json) => {
+  const text = Buffer.from(JSON.stringify({ asset: { version: "2.0" }, ...json }));
+  const chunk = Buffer.concat([text, Buffer.alloc((4 - (text.length % 4)) % 4, 0x20)]);
+  const header = Buffer.alloc(20);
+  header.write("glTF", 0, "latin1");
+  header.writeUInt32LE(2, 4);
+  header.writeUInt32LE(20 + chunk.length, 8);
+  header.writeUInt32LE(chunk.length, 12);
+  header.writeUInt32LE(0x4e4f534a, 16);
+  return new Uint8Array(Buffer.concat([header, chunk]));
+};
+
 /**
  * 11. facts (issue 142): the 3D spike's media decisions read structured facts, proven on small generated
  * fixtures and the committed manifest: a candidate mesh by what the GLB holds, a texture cap by the
@@ -923,19 +936,8 @@ async function checkModel3d() {
  */
 async function checkFacts() {
   const facts = await import(pathToFileURL(join(root, "spikes/stevie-3d/scripts/media-facts.mjs")).href);
-  const { pickIdle } = await import(pathToFileURL(join(root, "spikes/stevie-3d/src/stevie/idle.ts")).href);
-  /** A JSON-only GLB: enough structure for the content checks, no geometry bytes. */
-  const glb = (json) => {
-    const text = Buffer.from(JSON.stringify({ asset: { version: "2.0" }, ...json }));
-    const chunk = Buffer.concat([text, Buffer.alloc((4 - (text.length % 4)) % 4, 0x20)]);
-    const header = Buffer.alloc(20);
-    header.write("glTF", 0, "latin1");
-    header.writeUInt32LE(2, 4);
-    header.writeUInt32LE(20 + chunk.length, 8);
-    header.writeUInt32LE(chunk.length, 12);
-    header.writeUInt32LE(0x4e4f534a, 16);
-    return new Uint8Array(Buffer.concat([header, chunk]));
-  };
+  const { pickClips } = await import(pathToFileURL(join(root, "spikes/stevie-3d/src/stevie/roles.ts")).href);
+  const none = { clips: { idle: null, walk: null }, bones: { tail: [], spine: [], head: null } };
   const mesh = { meshes: [{ primitives: [{ attributes: { POSITION: 0 } }] }], accessors: [{ count: 3, type: "VEC3", componentType: 5126 }] };
   const walk = { animations: [{ name: "walk", channels: [], samplers: [] }] };
   const candidates = [
@@ -996,15 +998,139 @@ async function checkFacts() {
   const idles = [
     ["only running and walking clips", [clip("Running", [0, 1, 0]), clip("Walking", [0, 0.5, 0])], null],
     ["a held pose with identical keys", [clip("idle", [0.3, 0.3, 0.3])], null],
-    ["a moving idle", [clip("Walking", [0, 1]), clip("Idle_01", [0, 0.02, 0])], "Idle_01"],
+    ["a moving clip named Idle_01 the record does not name", [clip("Walking", [0, 1]), clip("Idle_01", [0, 0.02, 0])], null],
     ["a clip the file declares idle (extras role)", [clip("clip0", [0, 0.02, 0], { role: "idle" })], "clip0"],
+    ["a clip the file declares idle (extras idle)", [clip("clip0", [0, 0.02, 0], { idle: true })], "clip0"],
     ["a held clip the file declares idle", [clip("clip0", [1, 1], { role: "idle" })], null],
   ];
   for (const [what, clips, expected] of idles) {
-    const picked = pickIdle(clips)?.name ?? null;
+    const picked = pickClips(none, clips).idle?.name ?? null;
     if (picked !== expected) fail("facts", `${what}: the idle must be ${expected ?? "the breathing fallback"}, not ${picked ?? "the breathing fallback"}`);
   }
   return { candidates: candidates.length, caps: caps.length, idles: idles.length };
+}
+
+/**
+ * 12. roles (issue 263): the page plays the roles recorded when a model was generated, never a guess from names.
+ * The mapping call replays from a recorded answer; every committed candidate carries its recorded mapping.
+ */
+async function checkRoles() {
+  const load = (path) => import(pathToFileURL(join(root, path)).href);
+  const { rigFacts, mapRoles, parseRoles } = await load("spikes/stevie-3d/scripts/roles.mjs");
+  const { pickClips, breathingBones } = await load("spikes/stevie-3d/src/stevie/roles.ts");
+  const names = ["Armature", "Hips", "Spine", "Chest", "Neck", "Head", "HeadTop_End", "Detail_Ear_L", "Tail_01", "Tail_02"];
+  const at = (name) => names.indexOf(name);
+  const children = { Armature: ["Hips"], Hips: ["Spine", "Tail_01"], Spine: ["Chest"], Chest: ["Neck"], Neck: ["Head"], Head: ["HeadTop_End", "Detail_Ear_L"], Tail_01: ["Tail_02"] };
+  const nodes = names.map((name) => ({ name, ...(children[name] ? { children: children[name].map(at) } : {}) }));
+  const sampler = { input: 0, output: 2 };
+  const bytes = glb({
+    nodes,
+    skins: [{ joints: names.slice(1).map(at) }],
+    accessors: [{ count: 2, type: "SCALAR", componentType: 5126, max: [3.2], min: [0] }, { count: 2, type: "SCALAR", componentType: 5126, max: [1.1], min: [0] }, { count: 2, type: "VEC3", componentType: 5126 }],
+    animations: [
+      { name: "Breathing", channels: [], samplers: [sampler] },
+      { name: "Armature|mixamo.com|Layer0", channels: [], samplers: [{ input: 1, output: 2 }] },
+    ],
+  });
+  const rig = rigFacts(bytes);
+  const ear = rig.bones.find((b) => b.name === "Detail_Ear_L");
+  if (JSON.stringify(ear?.parents) !== JSON.stringify(["Head", "Neck", "Chest", "Spine", "Hips", "Armature"]))
+    fail("roles", `rigFacts must list Detail_Ear_L under its parents, got ${JSON.stringify(ear)}`);
+  if (rig.bones.length !== names.length - 1 || rig.bones.some((b) => b.name === "Armature")) fail("roles", "rigFacts must list the skin's joints, not the Armature");
+  if (JSON.stringify(rig.clips) !== JSON.stringify([{ name: "Breathing", seconds: 3.2 }, { name: "Armature|mixamo.com|Layer0", seconds: 1.1 }]))
+    fail("roles", `rigFacts must list both clips with their seconds, got ${JSON.stringify(rig.clips)}`);
+
+  const recorded = '```json\n{"clips":{"idle":"Breathing","walk":"Armature|mixamo.com|Layer0"},"bones":{"tail":["Tail_01","Tail_02"],"spine":["Spine","Chest"],"head":"Head"}}\n```';
+  let calls = 0;
+  const ask = async (prompt) => {
+    calls += 1;
+    for (const name of [...rig.bones.map((b) => b.name), ...rig.clips.map((c) => c.name)])
+      if (!prompt.includes(JSON.stringify(name))) fail("roles", `the mapping prompt must list ${name}`);
+    return recorded;
+  };
+  const { mapping } = await mapRoles(rig, ask);
+  if (calls !== 1) fail("roles", `the mapping takes exactly one call, not ${calls}`);
+  const expected = { clips: { idle: "Breathing", walk: "Armature|mixamo.com|Layer0" }, bones: { tail: ["Tail_01", "Tail_02"], spine: ["Spine", "Chest"], head: "Head" } };
+  if (JSON.stringify(mapping) !== JSON.stringify(expected)) fail("roles", `the replayed answer must map to the recorded roles, got ${JSON.stringify(mapping)}`);
+
+  const shape = (clips, bones) => JSON.stringify({ clips, bones });
+  const refusals = [
+    ["a bone not in the file", shape({ idle: null, walk: null }, { tail: ["Tail_03"], spine: [], head: null })],
+    ["a clip not in the file", shape({ idle: "Idle_01", walk: null }, { tail: [], spine: [], head: null })],
+    ["a bone name given as a clip", shape({ idle: "Spine", walk: null }, { tail: [], spine: [], head: null })],
+    ["an extra key", JSON.stringify({ clips: { idle: null, walk: null }, bones: { tail: [], spine: [], head: null }, ears: [] })],
+    ["an answer that is not JSON", "The idle is Breathing."],
+  ];
+  for (const [what, answer] of refusals) {
+    try {
+      parseRoles(answer, rig);
+    } catch (error) {
+      if (/^refused:/u.test(error.message)) continue;
+      fail("roles", `${what} must be refused, not fail with ${error.message}`);
+      continue;
+    }
+    fail("roles", `${what} must be refused`);
+  }
+
+  const track = (values) => ({ times: values.map((_, i) => i), values });
+  const clip = (name) => ({ name, userData: {}, tracks: [track([0, 1, 0])] });
+  const all = [clip("Idle_01"), clip("Breathing"), clip("Armature|mixamo.com|Layer0")];
+  const picked = pickClips(mapping, all);
+  if (picked.idle?.name !== "Breathing") fail("roles", `the recorded idle Breathing must play as the idle, not ${picked.idle?.name}`);
+  if (picked.walk?.name !== "Armature|mixamo.com|Layer0") fail("roles", `the recorded walk must play as the walk, not ${picked.walk?.name}`);
+  const split = pickClips(mapping, [all[0], all[1]], [all[2]]);
+  if (split.walk?.name !== "Armature|mixamo.com|Layer0") fail("roles", "the recorded walk must be found among the walk file's clips");
+  const named = breathingBones(mapping);
+  for (const bone of ["Detail_Ear_L", "HeadTop_End"]) if (named.has(bone)) fail("roles", `${bone} is not in the record and must not be animated`);
+  const withExtras = breathingBones({ clips: mapping.clips, bones: { tail: ["Tail_01", "Detail_Ear_L"], spine: ["Spine"], head: "HeadTop_End" } });
+  for (const bone of ["Detail_Ear_L", "HeadTop_End"]) if (!withExtras.has(bone)) fail("roles", `${bone} is named in the record and must be animated`);
+
+  const walkDir = async (dir) => {
+    const found = [];
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) found.push(...(await walkDir(path)));
+      else found.push(path);
+    }
+    return found;
+  };
+  const nameRegex = [/IDLE_NAME/u, /\/tail\//u, /\/spine\|chest\//u, /\/neck\|head\//u, /\/walk\//u, /\/idle\//u, /\/[^/\n]*\|[^/\n]*\/[a-z]*\.test\(/u, /\/[^/\n]+\/[a-z]*\.test\(/u];
+  const sources = await walkDir(join(root, "spikes/stevie-3d/src"));
+  for (const file of sources) {
+    const text = await readFile(file, "utf8");
+    for (const pattern of nameRegex)
+      if (pattern.test(text)) fail("roles", `${file.slice(root.length + 1)} tests a bone or clip name with a pattern (${pattern}); names come from the record`);
+  }
+  if (!nameRegex.some((pattern) => pattern.test("if (/tail/iu.test(name)) return 1;"))) fail("roles", "the name-regex check must catch /tail/iu.test(name)");
+
+  const ledgerDir = "references/stevie/77-3d";
+  const ledger = await json(`${ledgerDir}/provenance.json`);
+  const files = new Set();
+  for (const model of Object.values(ledger.models ?? {})) for (const file of [model.glb, model.walk]) if (file) files.add(file);
+  let replayed = 0;
+  for (const file of files) {
+    const record = ledger.files?.[file]?.roles;
+    if (!record?.mapping) {
+      fail("roles", `${ledgerDir}/provenance.json files[${file}] has no roles.mapping`);
+      continue;
+    }
+    const fileFacts = rigFacts(new Uint8Array(await readFile(join(root, ledgerDir, file))));
+    const bones = new Set(fileFacts.bones.map((b) => b.name));
+    const clipNames = new Set(fileFacts.clips.map((c) => c.name));
+    const { clips, bones: m } = record.mapping;
+    for (const name of [clips.idle, clips.walk]) if (name !== null && !clipNames.has(name)) fail("roles", `${file}: the recorded clip ${name} is not in the file`);
+    for (const name of [...m.tail, ...m.spine, ...(m.head === null ? [] : [m.head])]) if (!bones.has(name)) fail("roles", `${file}: the recorded bone ${name} is not in the file`);
+    if (!record.call) continue;
+    const call = (ledger.calls ?? []).find((c) => c.id === record.call);
+    if (call?.status !== "done") fail("roles", `${file}: the ledger has no done call ${record.call}`);
+    try {
+      if (JSON.stringify(parseRoles(record.answer, fileFacts)) !== JSON.stringify(record.mapping)) fail("roles", `${file}: the recorded answer does not replay to the recorded mapping`);
+      replayed += 1;
+    } catch (error) {
+      fail("roles", `${file}: the recorded answer does not replay (${error.message})`);
+    }
+  }
+  return { sources: sources.length, models: files.size, replayed, refusals: refusals.length };
 }
 
 try {
@@ -1021,6 +1147,7 @@ try {
   const licensedManifests = await checkLicences();
   const model3d = await checkModel3d();
   const facts = await checkFacts();
+  const roles = await checkRoles();
   // Settings, state, approvals and run directories all live outside the checkout.
   const after = await checkoutState();
   const added = after.filter((line) => !before.includes(line));
@@ -1030,7 +1157,7 @@ try {
     process.exitCode = 1;
   } else
     console.log(
-      JSON.stringify({ status: "ok", validator: proved.validator, licensedManifests, runForecastUsd: forecasts, recordedAnswers, fringe, model3d, facts }),
+      JSON.stringify({ status: "ok", validator: proved.validator, licensedManifests, runForecastUsd: forecasts, recordedAnswers, fringe, model3d, facts, roles }),
     );
 } catch (error) {
   console.error(error.message);
