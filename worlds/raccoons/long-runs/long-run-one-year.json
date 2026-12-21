@@ -108,9 +108,15 @@
         "lifecycle.died"
       ],
       "fields": [
-        "events"
+        "events",
+        "finalState"
       ],
       "id": "small-step-vs-aggregate",
+      "ignoreStatePaths": [
+        [
+          "revision"
+        ]
+      ],
       "left": "main",
       "right": "aggregate"
     }

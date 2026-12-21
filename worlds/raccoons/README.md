@@ -265,8 +265,10 @@ Each scenario in `scenarios/` has a golden of the same name in `goldens/`.
 
 `long-runs/` holds the 30-day and one-year qualification scenarios (summarised recording, no goldens, not in
 the pack artifact). The external pack check does not run them. Both begin with Stevie's first meal at the snack dish on day 100. Their small-step
-and aggregate runs are compared on events only, not final state: learned beliefs take effect from the next advance
-call, so a run in daily steps and one long call learn on different schedules and can end in different places.
+and aggregate runs are compared on events and final state (revision aside): a world's outcome must not depend on how
+advance calls are split. With learning on they currently differ, because a belief learned during an advance call is
+used only from the next call; that is an engine determinism gap, reported on #261, and the long runs can fail this check
+until the engine closes it.
 
 ## Deferred
 
