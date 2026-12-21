@@ -564,7 +564,8 @@ async function validateStrip(target, judge, name, frames, matte, halo) {
 /**
  * Run-time strips judged through the validator and the relay (issue 262): the recorded answer alone refuses or
  * accepts them. A pale figure within 12 RGB of the #e0e0e0 matte, and a translucent lantern loop (frame 1 faded,
- * frame 2 as committed with no soft edge pixel, so it gets no call).
+ * frame 2 as committed with no soft edge pixel, so it gets no call), and a rain loop made wholly translucent (every
+ * figure pixel at alpha 128, half-way to the matte), whose soft pixels lie beyond RADIUS of any opaque one yet are judged.
  */
 async function proveHaloRecorded(target) {
   const judge = await startHaloJudge({ providerScript: join(root, "art/proof/provider.mjs") });
@@ -583,7 +584,18 @@ async function proveHaloRecorded(target) {
         if (a > 0 && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => alphaAt(x + dx, y + dy) === 0))
           faded.data[(y * f1.width + x) * 4 + 3] = Math.round(a * 0.5);
       }
+    const m = hex(matte);
+    const ghost = stripFrames(decodePng(await readFile(join(root, "assets/source/rain/loop.png"))), 3).map((f) => {
+      const data = new Uint8Array(f.data);
+      for (let i = 0; i < data.length; i += 4)
+        if (data[i + 3] > 0) {
+          for (let k = 0; k < 3; k++) data[i + k] = Math.round((data[i + k] + m[k]) / 2);
+          data[i + 3] = 128;
+        }
+      return { width: f.width, height: f.height, data };
+    });
     const cases = [
+      { name: "rain", frames: ghost, calls: 3, soft: [true, true, true] },
       { name: "pale", frames: [softFigure(pale), softFigure(pale)], calls: 2, soft: [true, true] },
       { name: "lantern", frames: [faded, f2], calls: 1, soft: [true, false] },
     ];

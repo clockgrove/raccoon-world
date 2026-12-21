@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { cropRgba, decodePng, encodePng } from "../../spikes/stevie-3d/scripts/png.mjs";
 
 // RADIUS, OWN, BLEND, MIN_BG and MIN_SEP only define the measured fringe share given to the halo decision as evidence.
+// None of them decides whether a frame is judged: every partly transparent pixel is a soft edge pixel.
 // Px within which a soft edge pixel finds the figure colours it fades from (as Assetgrove's halo).
 const RADIUS = 3;
 // RGB distance from a nearby opaque colour within which a soft pixel keeps the figure's own colour (not fringe).
@@ -45,7 +46,10 @@ function neighbours(frame, x, y) {
   return out;
 }
 
-/** Soft edge pixels, and of those the ones that are a blend of a nearby figure colour and the background. */
+/**
+ * Soft edge pixels (every partly transparent pixel), and of those the ones that are a blend of a nearby figure colour
+ * and the background. A soft pixel with no opaque pixel within RADIUS still counts as soft; it just cannot be a blend.
+ */
 export function frameFringe(frame, background) {
   const { width, height, data } = frame;
   let edgePixels = 0;
@@ -55,9 +59,9 @@ export function frameFringe(frame, background) {
       const i = (y * width + x) * 4;
       const a = data[i + 3];
       if (a === 0 || a === 255) continue;
+      edgePixels++;
       const near = neighbours(frame, x, y);
       if (near.length === 0) continue;
-      edgePixels++;
       const c = [data[i], data[i + 1], data[i + 2]];
       let blend = false;
       let own = false;
