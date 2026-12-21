@@ -4,7 +4,7 @@ version = 1
 [[annotations]]
 path = "**"
 precedence = "aggregate"
-SPDX-FileCopyrightText = "2026 Clockgrove"
+SPDX-FileCopyrightText = "2026 Kirk Marple"
 SPDX-License-Identifier = "MIT"
 
 # 3D models made on Meshy's Free plan are CC BY 4.0 under Meshy's terms, and so are renders and
@@ -19,7 +19,7 @@ SPDX-License-Identifier = "CC-BY-4.0"
 [[annotations]]
 path = ["references/look-3d/*.png"]
 precedence = "override"
-SPDX-FileCopyrightText = "2026 Clockgrove; includes a 3D model generated with Meshy (meshy.ai)"
+SPDX-FileCopyrightText = "2026 Kirk Marple; includes a 3D model generated with Meshy (meshy.ai)"
 SPDX-License-Identifier = "CC-BY-4.0"
 
 # The 3D visual ceiling (issue 34): text-to-3D props from Meshy's Free plan and from Tripo (Free-plan terms
@@ -28,7 +28,7 @@ SPDX-License-Identifier = "CC-BY-4.0"
 [[annotations]]
 path = ["references/ceiling-3d/props/*.glb", "references/ceiling-3d/*.png"]
 precedence = "override"
-SPDX-FileCopyrightText = "2026 Clockgrove; includes 3D models generated with Meshy (meshy.ai) and Tripo (tripo3d.ai)"
+SPDX-FileCopyrightText = "2026 Kirk Marple; includes 3D models generated with Meshy (meshy.ai) and Tripo (tripo3d.ai)"
 SPDX-License-Identifier = "CC-BY-4.0"
 
 # Web media (spikes/stevie-3d/scripts/web-media.mjs): the same props re-encoded (KTX2 textures, meshopt geometry), so the
@@ -36,12 +36,12 @@ SPDX-License-Identifier = "CC-BY-4.0"
 [[annotations]]
 path = ["references/web-media/prop-*.glb"]
 precedence = "override"
-SPDX-FileCopyrightText = "2026 Clockgrove; includes 3D models generated with Meshy (meshy.ai) and Tripo (tripo3d.ai)"
+SPDX-FileCopyrightText = "2026 Kirk Marple; includes 3D models generated with Meshy (meshy.ai) and Tripo (tripo3d.ai)"
 SPDX-License-Identifier = "CC-BY-4.0"
 
 # The quality lab (issue 45): its screenshots show the ceiling's CC BY 4.0 props, so they are CC BY 4.0 too.
 [[annotations]]
 path = ["references/quality-lab/*.png"]
 precedence = "override"
-SPDX-FileCopyrightText = "2026 Clockgrove; includes 3D models generated with Meshy (meshy.ai) and Tripo (tripo3d.ai)"
+SPDX-FileCopyrightText = "2026 Kirk Marple; includes 3D models generated with Meshy (meshy.ai) and Tripo (tripo3d.ai)"
 SPDX-License-Identifier = "CC-BY-4.0"
