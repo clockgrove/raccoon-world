@@ -131,10 +131,20 @@ async function shipReport() {
   return JSON.parse(await readFile(path.join(media, "ship.json"), "utf8").catch(() => "{}"));
 }
 
+/** The roles generate.mjs recorded for `file` (scripts/roles.mjs); a file with none is refused. */
+function recordedMapping(book, file) {
+  const mapping = book.files?.[file]?.roles?.mapping;
+  if (!mapping) {
+    throw new Error(`media/${file} has no recorded roles: run node scripts/generate.mjs roles ${file}`);
+  }
+  return mapping;
+}
+
 /**
  * The kept generated models, as the page's `models` parameter (GeneratedModel in src/stevie/model.ts): the
  * shipped, reduced GLB from ship.mjs where it exists (the owner compares likeness at the reduced count), else
- * the provider's file.
+ * the provider's file. Each carries the bone and clip roles recorded with the provider's file (ship.mjs keeps
+ * bone and clip names), the walk from the walk file's record when the model file records none.
  */
 async function keptModels() {
   const book = await ledger();
@@ -143,7 +153,18 @@ async function keptModels() {
     const shipped = ship.models?.[name]?.files ?? {};
     const glb = shipped.model?.shipped.file ?? m.glb;
     const walk = shipped.walk?.shipped.file ?? m.walk;
-    return { name, rig: m.rig, url: `media/${glb}`, ...(walk ? { walkUrl: `media/${walk}` } : {}) };
+    const mapping = recordedMapping(book, m.glb);
+    const walkClip = m.walk
+      ? (mapping.clips.walk ?? recordedMapping(book, m.walk).clips.walk)
+      : mapping.clips.walk;
+    const roles = { ...mapping, clips: { ...mapping.clips, walk: walkClip ?? null } };
+    return {
+      name,
+      rig: m.rig,
+      url: `media/${glb}`,
+      ...(walk ? { walkUrl: `media/${walk}` } : {}),
+      roles,
+    };
   });
 }
 

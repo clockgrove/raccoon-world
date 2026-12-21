@@ -133,13 +133,18 @@ export function fitRig(geometry: Any, template: readonly Joint[]): FittedRig {
   const index = new Map(fitted.map((j, i) => [j.name, i]));
   const skinIndex = new Uint16Array(position.count * 4);
   const skinWeight = new Float32Array(position.count * 4);
+  const legJoints = new Set(
+    ["front", "back"].flatMap((leg) =>
+      ["L", "R"].flatMap((side) => [`${leg}Upper${side}`, `${leg}Lower${side}`]),
+    ),
+  );
   const candidates = fitted.filter((j) => j.name !== "root");
   for (let i = 0; i < position.count; i++) {
     p.fromBufferAttribute(position, i);
     const ranked: { index: number; w: number }[] = [];
     for (const j of candidates) {
       let d = segmentDistance(p, j.at, j.end);
-      const isLeg = /Upper|Lower/u.test(j.name);
+      const isLeg = legJoints.has(j.name);
       if (isLeg) {
         if (Math.sign(p.y - centre.y) !== Math.sign(j.at[1] - centre.y)) continue;
         const top = Math.max(j.at[2], j.end[2]);

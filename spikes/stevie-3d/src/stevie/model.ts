@@ -11,7 +11,7 @@ import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { fitRig, type Joint, type V3 } from "./fit.js";
-import { pickIdle } from "./idle.js";
+import { breathingBones, pickClips, type Roles } from "./roles.js";
 
 // biome-ignore lint/suspicious/noExplicitAny: three ships no type declarations (see three-shim.d.ts)
 type Any = any;
@@ -534,8 +534,10 @@ export interface GeneratedModel {
   readonly name: string;
   readonly url: string;
   readonly rig: "provider" | "fit";
-  /** A second glTF whose first clip is the walk (Meshy ships each clip as its own file). */
+  /** A second glTF holding the recorded walk clip (Meshy ships each clip as its own file). */
   readonly walkUrl?: string;
+  /** The bone and clip roles recorded with the file's provenance when it was generated (scripts/roles.mjs); the page reads roles only from here. */
+  readonly roles: Roles;
 }
 
 /** glTF is y-up and faces +z; the yard is z-up with the character facing +x (y→z first, then −y→+x). */
@@ -650,27 +652,26 @@ function restClip(scene: Any): Any {
 
 /**
  * A moving idle for a provider rig that ships none (Tripo) or only a held pose (Meshy): the spike keyframes slow
- * breathing on the provider's own spine and chest bones, a nod on the neck or head, and a tail sway, each a small
- * rotation about the bone's local axes on top of its rest rotation. Bones are found by name; the clip is the
- * spike's, not the provider's, and the report labels it so.
+ * breathing on the recorded spine bones, a nod on the recorded head, and a sway down the recorded tail, each a small
+ * rotation about the bone's local axes on top of its rest rotation. The bones come from the roles recorded with
+ * the file, not from their names; the clip is the spike's, not the provider's, and the report labels it so.
  */
-function breathingIdle(scene: Any): Any {
+function breathingIdle(scene: Any, roles: Roles): Any {
   const tracks: Any[] = [];
   const q = new THREE.Quaternion();
   const turn = new THREE.Quaternion();
-  const rule = (name: string): [Any, number, number] | null => {
-    if (/tail/iu.test(name)) return [axisY, 7, 1];
-    if (/spine|chest/iu.test(name)) return [axisX, 2, 1];
-    if (/neck|head/iu.test(name)) return [axisX, 3, 2];
-    return null;
+  const bones = breathingBones(roles);
+  const rules: Record<"tail" | "spine" | "head", [Any, number, number]> = {
+    tail: [axisY, 7, 1],
+    spine: [axisX, 2, 1],
+    head: [axisX, 3, 2],
   };
-  let tail = 0;
   scene.traverse((node: Any) => {
     if (!node.isBone) return;
-    const found = rule(node.name);
-    if (!found) return;
-    const [axis, degrees, cycles] = found;
-    const lag = /tail/iu.test(node.name) ? tail++ * 0.6 : 0;
+    const role = bones.get(node.name);
+    if (!role) return;
+    const [axis, degrees, cycles] = rules[role.part];
+    const lag = role.part === "tail" ? role.order * 0.6 : 0;
     const times: number[] = [];
     const values: number[] = [];
     for (let k = 0; k <= 12; k++) {
@@ -687,8 +688,9 @@ function breathingIdle(scene: Any): Any {
 
 /**
  * A generated model (glTF binary), re-shaded with the shared toon ramp and the same inverted-hull outline, at
- * the stand-in's height. With `rig: "provider"` it keeps the provider's skeleton and clips, matched by name
- * (the clip the file declares idle or names /idle/i and whose keys move, else the spike's breathing idle; /walk/i, else `walkUrl`'s first clip). With `rig: "fit"` its
+ * the stand-in's height. With `rig: "provider"` it keeps the provider's skeleton and clips, picked by the roles
+ * recorded with the file (the clip the file declares idle or the record names, if its keys move, else the spike's
+ * breathing idle on the recorded bones; the recorded walk clip, in the file or in `walkUrl`). With `rig: "fit"` its
  * first mesh is moved into yard axes and given the stand-in's skeleton and clips by `fitRig`. Resolves null
  * when the file is absent.
  */
@@ -723,12 +725,11 @@ export async function generatedStevie(
     geometry.applyMatrix4(mesh.matrixWorld);
     return fittedSource(geometry, mesh.material?.map ?? null, heightMetres, stepMs, base, start);
   }
-  const find = (clips: Any[], pattern: RegExp) =>
-    clips.find((a: Any) => pattern.test(a.name)) ?? null;
-  const walk = find(gltf.animations, /walk/iu) ?? walkGltf?.animations[0] ?? null;
-  // The idle is a clip the file declares (extras role idle) or names idle and whose keys move; otherwise the
-  // spike keyframes breathing on the provider's bones (breathingIdle), and the clip name says whose it is.
-  const idle = pickIdle(gltf.animations) ?? breathingIdle(gltf.scene);
+  if (!model.roles) throw new Error(`${model.url} has no recorded roles`);
+  // The idle is a clip the file declares (extras role idle) or the record names, and whose keys move; otherwise
+  // the spike keyframes breathing on the recorded bones (breathingIdle), and the clip name says whose it is.
+  const { idle: recorded, walk } = pickClips(model.roles, gltf.animations, walkGltf?.animations ?? []);
+  const idle = recorded ?? breathingIdle(gltf.scene, model.roles);
   if (!idle || !walk) throw new Error(`${model.url} has no idle or walk clip`);
   // Normalise height so the generated model and the stand-in share one scale (cohesion criterion 5).
   const box = new THREE.Box3().setFromObject(gltf.scene);
