@@ -50,7 +50,9 @@ async function makeProvider({ providerScript, cap }) {
   if (!key) throw new Error("AI_GATEWAY_API_KEY is not set");
   const { VercelGateway } = await load("src/gateway/vercel.ts");
   // Workaround until Assetgrove has a write-time decision hook for a world's validator (AGENTS.md: a platform change
-  // is an Assetgrove issue; see the PR's Undone). The validator runs key-free, so this process makes the call.
+  // is an Assetgrove issue). clockgrove/assetgrove#1284 ("A hook for a world's validator to make a recorded `decide`
+  // call at write time") is the change that retires this relay. The validator runs key-free (Assetgrove
+  // `keyFreeEnv()`, `src/handoff.ts:1355` at the pinned version), so this process makes the call.
   const relay = process.env.PENDULUM_GATEWAY_URL;
   const provider = new VercelGateway({ apiKey: key, baseURL: relay ? `${relay}/v4/ai` : undefined });
   return { provider, model: identity.model, route: `vercel-ai-gateway:decide:${identity.model}`, reserve: identity.estimatedCostUsd, cap };
