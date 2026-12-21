@@ -5,7 +5,8 @@
 //   frame the sheet prompt asks for (`... animation cycle of N frames`). PROOF_SHEET_FIGURES draws
 //   another number instead, so the proof can show a short sheet being refused.
 // - vision: proposes one family holding every frame, in order (the grouping proposal).
-// - decide: an identity score in the middle of the rubric, recorded in shadow mode.
+// - decide: the matting-halo question (PROOF_HALO=visible answers a halo is visible, anything else none), else an
+//   identity score in the middle of the rubric, recorded in shadow mode.
 //
 // Not art: a stand-in for a model's sheet, so Assetgrove's real slicing, matting, registration, QA,
 // hand-off and the profile's real validator run on it.
@@ -130,7 +131,9 @@ export default {
       costUsd: 0,
     };
   },
-  decide() {
+  decide(request) {
+    if (request.operation === "matting-halo")
+      return { answer: { type: "boolean", probability: process.env.PROOF_HALO === "visible" ? 0.9 : 0.1 }, confidence: 0.9, costUsd: 0 };
     return { answer: { type: "score", score: 3 }, confidence: 0.6, costUsd: 0 };
   },
 };

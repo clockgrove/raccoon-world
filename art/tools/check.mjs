@@ -12,10 +12,12 @@
 // 3. inputs:      each of Stevie's six families has its spec, brief and run settings, and one run
 //                 (up to 4 candidates) forecasts at no more than $5 in an offline dry run.
 // 4. proof:       an offline Assetgrove run writes Stevie's shelter strip into a throwaway copy of
-//                 this repository and the profile's validator (the matting-fringe QA) accepts it on the first try, with
-//                 review pending and complete provenance; a short sheet is refused, never padded. The
-//                 validator also ran the matting-fringe QA on the strip, and refuses it once its soft edge
-//                 keeps the matte background its provenance records (issue 140).
+//                 this repository through the write step (art/tools/halo.mjs, scripted provider). The write is refused
+//                 when the recorded halo answer says a halo is visible and accepted when it says none is, on the first
+//                 try, with review pending and complete provenance and each soft-edged frame's answer recorded
+//                 (matting.halo); a short sheet is refused, never padded. Two run-time strips (a pale figure within 12 RGB
+//                 of the #e0e0e0 matte, a translucent lantern loop) are judged through the validator and relay, and a
+//                 frame with no soft edge pixel gets no call (issue 262).
 // 5. licences:    every committed manifest's licence is the licence REUSE.toml gives its source file,
 //                 so a CC-BY-4.0 pick can't land under the `**` MIT annotation.
 // 6. gracie:      Gracie's identity lock declares exactly the decided traits (a missing, extra, changed or moved
@@ -36,9 +38,8 @@
 //                 a turnaround call records the cost the gateway reports for its generation (the AI SDK's
 //                 getGenerationInfo), else its reservation stays its committed cost, never free, also when a
 //                 reported cost rounds to 0 in the ledger main() writes (art/tools/turnaround.mjs, issue 140).
-// 9. fringe:     the matting-fringe QA (art/tools/fringe.mjs): every approved frame passes, fringed and
-//                 pale-fur fringed counter-examples fail, soft strands pass, and the profile's recorded
-//                 calibration (animation.matting) is what the repository measures (issue 140).
+// 9. fringe:     the profile's matting section (art/tools/fringe.mjs) has no fringeShare limit or calibration and
+//                 records the dark and light grounds the halo question shows each frame on (issue 262).
 // 10. facts:     the 3D spike's media decisions read structured facts (issue 142): a candidate mesh by
 //                 what its GLB holds (a walk file is never one), a texture cap by the manifest's tier and the
 //                 cast decision (Gracie 2048 px, a phone tier its manifest's cap), an idle by what the clip
@@ -57,7 +58,8 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
-import { calibrate, fringed, stripBackgrounds, stripFrames } from "./fringe.mjs";
+import { haloEvidence, hex, stripBackgrounds, stripFrames } from "./fringe.mjs";
+import { startHaloJudge } from "./halo.mjs";
 import { decodePng, encodePng } from "../../spikes/stevie-3d/scripts/png.mjs";
 import { REGISTER, registerProblems, unapprovedAnchors } from "./anchors.mjs";
 import { committed, costFields, forecast, generationCost, loadRun, pending, ROUTE, VIEWS } from "./turnaround.mjs";
@@ -167,11 +169,11 @@ async function pinned(dir, pinFile, fetch) {
 }
 
 /** Runs the pinned Assetgrove CLI with --json; resolves to { code, doc, stderr } whatever the exit. */
-async function assetgrove(args, extraEnv = {}, cwd = root) {
+async function assetgrove(args, extraEnv = {}, cwd = root, via = [join(assetgroveDir, "src/cli.ts")]) {
   try {
     const { stdout, stderr } = await run(
       process.execPath,
-      [join(assetgroveDir, "src/cli.ts"), ...args, "--json"],
+      [...via, ...args, "--json"],
       { cwd, env: { ...env, ...extraEnv }, maxBuffer: 64 << 20 },
     );
     return { code: 0, doc: JSON.parse(stdout), stderr };
@@ -184,6 +186,20 @@ async function assetgrove(args, extraEnv = {}, cwd = root) {
       doc = undefined;
     }
     return { code: error.code, doc, stderr: error.stderr };
+  }
+}
+
+/** The write step: art/tools/halo.mjs around one Assetgrove command; { code, doc, stderr, calls } with the halo judge's call count. */
+async function writeStep(args, haloAnswer) {
+  const counts = join(await mkdtemp(join(tmpdir(), "raccoon-world-halo-")), "calls.json");
+  try {
+    const r = await assetgrove(args, { PROOF_HALO: haloAnswer, RACCOON_HALO_CALLS: counts, ASSETGROVE_DIR: assetgroveDir }, root, [
+      join(root, "art/tools/halo.mjs"), "--provider-script", "art/proof/provider.mjs", "--",
+    ]);
+    const calls = JSON.parse(await readFile(counts, "utf8").catch(() => "{}")).calls;
+    return { ...r, calls };
+  } finally {
+    await rm(dirname(counts), { recursive: true, force: true });
   }
 }
 
@@ -379,37 +395,21 @@ async function checkCost() {
 }
 
 /**
- * Matting fringe (issue 140): the profile's fringeShare is recomputed from the repository. Every approved frame
- * passes; a fringed counter-example and a pale-fur one on a pale background fail; soft strands of the figure's own
- * colour pass; and the profile's recorded calibration is what the repository measures.
+ * Matting halo (issue 262): the profile no longer carries a fringe-share limit or its calibration, and records the
+ * grounds the decide call shows each frame on. Whether a halo is visible is the recorded answer, proved in proof().
  */
 async function checkFringe() {
   const matting = (await json("art/target-profile.json")).animation?.matting;
-  const limit = matting?.fringeShare;
-  if (!(limit > 0 && limit < 1)) {
-    fail("fringe", "art/target-profile.json animation.matting.fringeShare must be within 0..1");
+  if (!matting) {
+    fail("fringe", "art/target-profile.json needs animation.matting");
     return;
   }
-  const measured = await calibrate(root);
-  for (const { source, frame, share } of measured.approved)
-    if (share > limit) fail("fringe", `approved ${source} frame ${frame} is ${share.toFixed(4)} fringe, over ${limit}`);
-  if (!(measured.fringed > limit)) fail("fringe", `the fringed counter-example (${measured.fringed.toFixed(4)}) must fail at ${limit}`);
-  if (!(measured.paleFringed > limit)) fail("fringe", `pale fur fringed on a pale background (${measured.paleFringed.toFixed(4)}) must fail at ${limit}`);
-  if (!(measured.softStrands <= limit)) fail("fringe", `soft strands of the figure's own colour (${measured.softStrands.toFixed(4)}) must pass at ${limit}`);
-  const recorded = matting.calibration ?? {};
-  const round = (n) => Math.round(n * 1e4) / 1e4;
-  const facts = [
-    ["approved.frames", recorded.approved?.frames, measured.approved.length],
-    ["approved.softEdgeFrames", recorded.approved?.softEdgeFrames, measured.softEdgeFrames.length],
-    ["approved.worstShare", recorded.approved?.worstShare, round(measured.worstShare)],
-    ["counterExamples.fringed", recorded.counterExamples?.fringed, round(measured.fringed)],
-    ["counterExamples.paleFringed", recorded.counterExamples?.paleFringed, round(measured.paleFringed)],
-    ["counterExamples.softStrands", recorded.counterExamples?.softStrands, round(measured.softStrands)],
-    ["background", recorded.background, measured.background],
-  ];
-  for (const [what, ours, theirs] of facts)
-    if (ours !== theirs) fail("fringe", `animation.matting.calibration.${what} records ${ours}, the repository measures ${theirs}`);
-  return { limit, worstApproved: round(measured.worstShare), fringed: round(measured.fringed), paleFringed: round(measured.paleFringed), assetgroveHaloPale: round(measured.assetgroveHaloPale) };
+  for (const key of ["fringeShare", "calibration"])
+    if (key in matting) fail("fringe", `animation.matting.${key} must be gone: a fringe share only measures the evidence, it decides nothing`);
+  for (const ground of ["dark", "light"])
+    if (!/^#[0-9a-f]{6}$/i.test(matting.grounds?.[ground] ?? ""))
+      fail("fringe", `animation.matting.grounds.${ground} must be a #rrggbb colour`);
+  return { grounds: matting.grounds, operation: matting.operation };
 }
 
 async function checkStyle() {
@@ -518,38 +518,109 @@ async function checkLicences() {
   return manifests.length;
 }
 
-/**
- * Matting fringe on every write (issue 140): the profile's validator ran the world's fringe QA on the strip it just
- * accepted, each frame against the matte background its provenance records; and the same validator refuses that strip
- * once its soft edge keeps that background (each soft pixel mixed with it, as a matte that left it in).
- */
-async function proveFringeOnWrite(target, manifest, provenance, png, validatorOutput) {
-  if (!/^matting-fringe: passed: /m.test(validatorOutput))
-    fail("proof", `the validator must run the matting-fringe QA on the written strip:\n${validatorOutput}`);
-  const count = manifest.frames.count;
-  const backgrounds = stripBackgrounds(provenance, count);
-  if (!backgrounds.every(Boolean)) {
-    fail("proof", "the written strip's provenance must record each frame's matte background");
-    return;
-  }
-  const strip = decodePng(png);
-  const frames = stripFrames(strip, count);
-  const data = new Uint8Array(strip.data);
+/** A 32x32 soft-edged figure: an ellipse of one colour whose alpha ramps to 0 across its edge. */
+function softFigure(rgb, size = 32) {
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++) {
+      const d = Math.hypot((x - size / 2 + 0.5) / 12, (y - size / 2 + 0.5) / 12);
+      const a = Math.round(255 * Math.min(1, Math.max(0, (1.25 - d) / 0.35)));
+      data.set([...rgb, a], (y * size + x) * 4);
+    }
+  return { width: size, height: size, data };
+}
+
+function stripOf(frames) {
+  const { width, height } = frames[0];
+  const data = new Uint8Array(width * frames.length * height * 4);
   frames.forEach((f, i) => {
-    const kept = fringed(f, backgrounds[i]);
-    for (let y = 0; y < f.height; y++)
-      data.set(kept.data.subarray(y * f.width * 4, (y + 1) * f.width * 4), (y * strip.width + i * f.width) * 4);
+    for (let y = 0; y < height; y++) data.set(f.data.subarray(y * width * 4, (y + 1) * width * 4), (y * width * frames.length + i * width) * 4);
   });
-  await writeFile(join(target, manifest.source.path), encodePng({ width: strip.width, height: strip.height, data }));
-  let refused;
+  return encodePng({ width: width * frames.length, height, data });
+}
+
+/** Runs the validator on one run-time strip against the relay; { code, output, record } (the sidecar's matting.halo.frames). */
+async function validateStrip(target, judge, name, frames, matte, halo) {
+  const manifest = `assets/manifests/proof/${name}.json`;
+  const png = `assets/source/proof/${name}.png`;
+  await mkdir(join(target, "assets/manifests/proof"), { recursive: true });
+  await mkdir(join(target, "assets/source/proof"), { recursive: true });
+  await writeFile(join(target, manifest), JSON.stringify({ assetId: "proof", animationFamily: name, source: { path: png }, frames: { count: frames.length, width: frames[0].width, height: frames[0].height } }));
+  await writeFile(join(target, png), stripOf(frames));
+  await writeFile(join(target, `${png}.provenance.json`), JSON.stringify({ frames: frames.map((_, index) => ({ index, transforms: [{ op: "matte", background: matte }] })) }));
+  let code = 0;
+  let output;
   try {
-    await run(process.execPath, ["art/tools/fringe.mjs", "--manifest", `assets/manifests/${manifest.assetId}/${manifest.animationFamily}.json`], { cwd: target, env });
-    refused = undefined;
+    const r = await run(process.execPath, ["art/tools/fringe.mjs", "--manifest", manifest], { cwd: target, env: { ...env, PROOF_HALO: halo, RACCOON_HALO_DECIDE: judge.url } });
+    output = r.stdout;
   } catch (error) {
-    refused = `${error.stdout ?? ""}${error.stderr ?? ""}`;
+    code = error.code;
+    output = `${error.stdout ?? ""}${error.stderr ?? ""}`;
   }
-  if (refused === undefined || !/^matting-fringe: FAILED: frame \d+: /m.test(refused))
-    fail("proof", `the validator must refuse the strip with its soft edge kept on the matte background:\n${refused ?? "it accepted it"}`);
+  const sidecar = JSON.parse(await readFile(join(target, `${png}.provenance.json`), "utf8"));
+  return { code, output, record: sidecar.matting?.halo?.frames ?? [] };
+}
+
+/**
+ * Run-time strips judged through the validator and the relay (issue 262): the recorded answer alone refuses or
+ * accepts them. A pale figure within 12 RGB of the #e0e0e0 matte, and a translucent lantern loop (frame 1 faded,
+ * frame 2 as committed with no soft edge pixel, so it gets no call), and a rain loop made wholly translucent (every
+ * figure pixel at alpha 128, half-way to the matte), whose soft pixels lie beyond RADIUS of any opaque one yet are judged.
+ */
+async function proveHaloRecorded(target) {
+  const judge = await startHaloJudge({ providerScript: join(root, "art/proof/provider.mjs") });
+  process.env.PROOF_HALO = "none";
+  try {
+    const matte = "#e0e0e0";
+    const pale = [0xd9, 0xda, 0xdb];
+    if (Math.hypot(...pale.map((c, i) => c - hex(matte)[i])) > 12) fail("proof", "the pale figure must be within 12 RGB of the matte");
+    const lantern = decodePng(await readFile(join(root, "assets/source/lantern/loop.png")));
+    const [f1, f2] = stripFrames(lantern, 2);
+    const faded = { width: f1.width, height: f1.height, data: new Uint8Array(f1.data) };
+    const alphaAt = (x, y) => (x < 0 || y < 0 || x >= f1.width || y >= f1.height ? 0 : f1.data[(y * f1.width + x) * 4 + 3]);
+    for (let y = 0; y < f1.height; y++)
+      for (let x = 0; x < f1.width; x++) {
+        const a = alphaAt(x, y);
+        if (a > 0 && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => alphaAt(x + dx, y + dy) === 0))
+          faded.data[(y * f1.width + x) * 4 + 3] = Math.round(a * 0.5);
+      }
+    const m = hex(matte);
+    const ghost = stripFrames(decodePng(await readFile(join(root, "assets/source/rain/loop.png"))), 3).map((f) => {
+      const data = new Uint8Array(f.data);
+      for (let i = 0; i < data.length; i += 4)
+        if (data[i + 3] > 0) {
+          for (let k = 0; k < 3; k++) data[i + k] = Math.round((data[i + k] + m[k]) / 2);
+          data[i + 3] = 128;
+        }
+      return { width: f.width, height: f.height, data };
+    });
+    const cases = [
+      { name: "rain", frames: ghost, calls: 3, soft: [true, true, true] },
+      { name: "pale", frames: [softFigure(pale), softFigure(pale)], calls: 2, soft: [true, true] },
+      { name: "lantern", frames: [faded, f2], calls: 1, soft: [true, false] },
+    ];
+    for (const c of cases) {
+      const evidence = c.frames.map((f) => haloEvidence(f, hex(matte)).softEdgePixels > 0);
+      if (JSON.stringify(evidence) !== JSON.stringify(c.soft)) fail("proof", `${c.name}: soft-edged frames are ${evidence}, expected ${c.soft}`);
+      for (const halo of ["visible", "none"]) {
+        process.env.PROOF_HALO = halo;
+        const before = judge.calls();
+        const r = await validateStrip(target, judge, c.name, c.frames, matte, halo);
+        const made = judge.calls() - before;
+        if (made !== c.calls) fail("proof", `${c.name} (${halo}): ${made} decide calls, expected ${c.calls}, one per soft-edged frame`);
+        if (halo === "visible" ? r.code !== 1 || !/^matting-halo: FAILED: frame \d+: /m.test(r.output) : r.code !== 0 || /FAILED/.test(r.output))
+          fail("proof", `${c.name}: an answer of ${halo === "visible" ? "a visible halo must refuse" : "no halo must accept"} the strip (exit ${r.code}):\n${r.output}`);
+        const wanted = halo === "visible";
+        c.soft.forEach((soft, i) => {
+          const f = r.record[i];
+          if (!f || f.frame !== i + 1 || f.softEdgePixels > 0 !== soft || f.halo !== (soft ? wanted : false) || (soft ? !f.call : f.call !== null))
+            fail("proof", `${c.name} (${halo}): frame ${i} is recorded as ${JSON.stringify(f)}`);
+        });
+      }
+    }
+  } finally {
+    await judge.close();
+  }
 }
 
 async function proof() {
@@ -575,9 +646,13 @@ async function proof() {
     }
     const importDir = sheet.doc.importDir;
     if (sheet.doc.grouping?.status !== "proposed") fail("proof", "Assetgrove must only propose a grouping");
-    const written = await assetgrove([
-      "write-families", "--import", importDir, "--grouping", "art/proof/grouping.json", "--target", target,
-    ]);
+    const writeArgs = ["write-families", "--import", importDir, "--grouping", "art/proof/grouping.json", "--target", target];
+    // The recorded answer decides: a visible halo refuses the write, one judged call per soft-edged frame.
+    const refused = await writeStep(writeArgs, "visible");
+    const refusedOutput = refused.doc?.families?.[0]?.result?.validator?.output ?? JSON.stringify(refused.doc);
+    if (refused.code === 0 || refused.doc?.families?.[0]?.result?.validator?.accepted !== false || !/^matting-halo: FAILED: frame \d+: /m.test(refusedOutput))
+      fail("proof", `an answer of a visible halo must refuse the write (exit ${refused.code}):\n${refusedOutput}\n${refused.stderr}`);
+    const written = await writeStep(writeArgs, "none");
     const family = written.doc?.families?.[0];
     if (written.code !== 0 || family?.result?.validator?.accepted !== true) {
       fail(
@@ -611,7 +686,15 @@ async function proof() {
       ["the strip's frame grid", manifest.frames.width === 32 && manifest.frames.height === 32 && manifest.frames.count === 4],
     ];
     for (const [what, ok] of expectations) if (!ok) fail("proof", `the written strip lacks: ${what}`);
-    await proveFringeOnWrite(target, manifest, provenance, png, family.result.validator.output);
+    const frames = provenance.matting?.halo?.frames ?? [];
+    const soft = frames.filter((f) => f.softEdgePixels > 0);
+    if (frames.length !== manifest.frames.count || frames.some((f, i) => f.frame !== i + 1 || f.halo !== false))
+      fail("proof", `the provenance must record each frame's answer, none with a halo: ${JSON.stringify(frames)}`);
+    if (soft.length < 1 || soft.some((f) => !f.call?.route?.startsWith("scripted:")) || frames.some((f) => f.softEdgePixels === 0 && f.call !== null))
+      fail("proof", `each soft-edged frame needs a scripted call in the provenance and the others none: ${JSON.stringify(frames)}`);
+    if (written.calls !== soft.length || refused.calls !== soft.length)
+      fail("proof", `the judge must be called once per soft-edged frame (${soft.length}); refused write ${refused.calls}, accepted write ${written.calls}`);
+    await proveHaloRecorded(target);
     const { stdout: attr } = await run("git", ["check-attr", "filter", "--", manifest.source.path], { cwd: root });
     if (!attr.trim().endsWith(": lfs")) fail("proof", `${manifest.source.path} is not stored in Git LFS by .gitattributes`);
     const reuse = await readFile(join(root, "REUSE.toml"), "utf8");
