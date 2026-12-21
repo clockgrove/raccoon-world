@@ -176,8 +176,8 @@ importers:
         specifier: 0.187.0
         version: 0.187.0
       vite:
-        specifier: 8.4.2
-        version: 8.4.2(esbuild@0.28.2)
+        specifier: 8.4.3
+        version: 8.4.3(esbuild@0.28.2)
       wrangler:
         specifier: 4.173.1
         version: 4.173.1
@@ -1058,8 +1058,8 @@ packages:
   unenv@2.0.0-rc.24:
     resolution: {integrity: sha512-i7qRCmY42zmCwnYlh9H2SvLEypEFGye5iRmEMKjcGi7zk9UquigRjFtTLz0TYqr0ZGLZhaMHl/foy1bZR+Cwlw==}
 
-  vite@8.4.2:
-    resolution: {integrity: sha512-d4dCHvfwICKgIMhjM/z7jeDck0b8i/Wx+gXXKNPeJ/kWiwssd8b0euHVSV1AXPJfnT/WcTIaxsueWBemexUpzw==}
+  vite@8.4.3:
+    resolution: {integrity: sha512-mnTcDbQ162pSk9n/6RODI/jK0pz5CbqL23sIqwq6QUB3yseRLQZQX0lzrKP73vccwiE0aKCcI/WDQVX2dlp2Yg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
     peerDependencies:
@@ -1814,7 +1814,7 @@ snapshots:
     dependencies:
       pathe: 2.0.3
 
-  vite@8.4.2(esbuild@0.28.2):
+  vite@8.4.3(esbuild@0.28.2):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
