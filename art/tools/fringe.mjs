@@ -1,10 +1,12 @@
-// World-owned matting-fringe check: a soft edge that is a blend of the figure and the known flat background.
-// Assetgrove's edge-halo only measures distance from nearby opaque pixels and misses pale fur on a pale background.
-import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+// World-owned matting check. It measures each frame's soft edge against the known flat background (the evidence),
+// then asks a decision model, through the write step's relay (halo.mjs), whether a halo of that colour is visible.
+// The measurement decides nothing; the recorded answer does.
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { cropRgba, decodePng } from "../../spikes/stevie-3d/scripts/png.mjs";
+import { cropRgba, decodePng, encodePng } from "../../spikes/stevie-3d/scripts/png.mjs";
 
+// RADIUS, OWN, BLEND, MIN_BG and MIN_SEP only define the measured fringe share given to the halo decision as evidence.
 // Px within which a soft edge pixel finds the figure colours it fades from (as Assetgrove's halo).
 const RADIUS = 3;
 // RGB distance from a nearby opaque colour within which a soft pixel keeps the figure's own colour (not fringe).
@@ -28,19 +30,6 @@ export function hex(s) {
 
 const toHex = (c) => `#${c.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
 export { toHex };
-
-/** Per-channel median of the image's border pixels. */
-export function sheetBackground(image) {
-  const { width, height, data } = image;
-  const px = [];
-  for (let y = 0; y < height; y++)
-    for (let x = 0; x < width; x++)
-      if (x === 0 || y === 0 || x === width - 1 || y === height - 1) px.push((y * width + x) * 4);
-  return [0, 1, 2].map((ch) => {
-    const v = px.map((i) => data[i + ch]).sort((a, b) => a - b);
-    return v[v.length >> 1];
-  });
-}
 
 function neighbours(frame, x, y) {
   const { width, height, data } = frame;
@@ -100,31 +89,94 @@ export function stripFrames(image, count) {
 
 const pct = (v) => `${(v * 100).toFixed(1)}%`;
 
-/**
- * The `matting-fringe` reasons of a strip: one passing reason, or one failing reason per frame over the limit.
- * `backgrounds` is one #rrggbb colour for every frame, or one per frame (null: no flat background recorded, not checked).
- */
-export function fringeReasons(frames, backgrounds, limit) {
-  const bgs = frames.map((_, i) => (Array.isArray(backgrounds[0]) || backgrounds[0] === null ? backgrounds[i] : backgrounds));
-  const hs = frames.map((f, i) => (bgs[i] ? frameFringe(f, bgs[i]) : { edgePixels: 0, fringePixels: 0 }));
-  const failing = hs.map((h, i) => ({ h, i, s: fringeShare(h) })).filter((x) => x.s > limit);
-  const named = [...new Set(bgs.filter(Boolean).map(toHex))].join(", ") || "no recorded";
-  if (failing.length === 0) {
-    const worst = Math.max(0, ...hs.map(fringeShare));
-    return [
-      {
-        check: "matting-fringe",
-        passed: true,
-        reason: `no frame's soft edge is a blend with the ${named} background: at most ${pct(worst)} of it is (limit ${pct(limit)})`,
-      },
-    ];
+export const HALO_OPERATION = "matting-halo";
+
+/** The frame over an opaque ground colour. */
+export function composite(frame, ground) {
+  const data = new Uint8Array(frame.data.length);
+  for (let i = 0; i < data.length; i += 4) {
+    const a = frame.data[i + 3] / 255;
+    for (let k = 0; k < 3; k++) data[i + k] = Math.round(a * frame.data[i + k] + (1 - a) * ground[k]);
+    data[i + 3] = 255;
   }
-  return failing.map(({ h, i, s }) => ({
-    check: "matting-fringe",
-    passed: false,
-    reason: `frame ${i + 1}: ${h.fringePixels} of ${h.edgePixels} soft edge pixels are a blend of the figure and the ${toHex(bgs[i])} background (${pct(s)}, limit ${pct(limit)})`,
-    frames: [i + 1],
-  }));
+  return { width: frame.width, height: frame.height, data };
+}
+
+export const compositePng = (frame, ground) => new Uint8Array(encodePng(composite(frame, ground)));
+
+/** Soft edge pixels and the share of them that blend with the matte background: evidence, with no limit. */
+export function haloEvidence(frame, matte) {
+  const h = frameFringe(frame, matte);
+  return { softEdgePixels: h.edgePixels, fringePixels: h.fringePixels, fringeShare: fringeShare(h) };
+}
+
+export function haloQuestion(matte) {
+  const colour = toHex(matte);
+  return {
+    type: "boolean",
+    instructions: `Is a halo or fringe of the matte colour ${colour} visible around the figure's edge in the images?`,
+    whenTrue: `A rim of the matte colour ${colour} is visible around the figure's edge, on either ground.`,
+    whenFalse: `The edge shows no rim of the matte colour ${colour}: it is clean, or only the figure's own colour fades out.`,
+  };
+}
+
+export function haloPrompt({ frame, matte, fringeShare: share, grounds }) {
+  return [
+    `Frame ${frame} of a sprite strip was matted from a flat ${toHex(matte)} background.`,
+    `Image 1 shows the frame on the dark ground ${grounds.dark}; image 2 shows it on the light ground ${grounds.light}.`,
+    `Measured evidence: ${pct(share)} of the frame's soft edge pixels are a blend of the figure and ${toHex(matte)}.`,
+    `Soft translucent edges that keep the figure's own colour, and deliberate fades, are not a halo.`,
+    `Only a rim of ${toHex(matte)} left around the figure is a halo.`,
+  ].join("\n");
+}
+
+/**
+ * Judges each frame: one `decide` per frame with a soft edge, none otherwise.
+ * `mattes` is one [r,g,b] per frame, or null where no matte background is recorded.
+ */
+export async function judgeStrip(frames, mattes, { grounds, decide }) {
+  const g = { dark: hex(grounds.dark), light: hex(grounds.light) };
+  const out = [];
+  for (let i = 0; i < frames.length; i++) {
+    const matte = mattes[i];
+    const frame = i + 1;
+    if (!matte) {
+      out.push({ frame, matte: null, softEdgePixels: 0, call: null, halo: false, reason: "no matte background recorded" });
+      continue;
+    }
+    const ev = haloEvidence(frames[i], matte);
+    const base = { frame, matte: toHex(matte), softEdgePixels: ev.softEdgePixels };
+    if (ev.softEdgePixels === 0) {
+      out.push({ ...base, fringeShare: 0, call: null, halo: false });
+      continue;
+    }
+    const share = Number(ev.fringeShare.toFixed(4));
+    try {
+      const r = await decide({
+        operation: HALO_OPERATION,
+        prompt: haloPrompt({ frame, matte, fringeShare: ev.fringeShare, grounds }),
+        question: haloQuestion(matte),
+        images: [
+          { mediaType: "image/png", bytes: compositePng(frames[i], g.dark) },
+          { mediaType: "image/png", bytes: compositePng(frames[i], g.light) },
+        ],
+      });
+      if (r.answer?.type !== "boolean" || typeof r.answer.probability !== "number")
+        throw new Error(`the halo decision answered ${JSON.stringify(r.answer)}, not a boolean probability`);
+      const probability = r.answer.probability;
+      out.push({
+        ...base,
+        fringeShare: share,
+        halo: probability >= 0.5,
+        probability,
+        ...(r.confidence !== undefined && { confidence: r.confidence }),
+        call: { operation: HALO_OPERATION, model: r.model, route: r.route, requestId: r.requestId, costUsd: r.costUsd },
+      });
+    } catch (e) {
+      out.push({ ...base, fringeShare: share, call: null, halo: null, error: e instanceof Error ? e.message : String(e) });
+    }
+  }
+  return out;
 }
 
 /**
@@ -140,128 +192,52 @@ export function stripBackgrounds(provenance, count) {
   return out;
 }
 
-/**
- * The matting-fringe QA of one written asset, as the profile's validator runs it: the
- * manifest's strip, split into its frames, each against the background its provenance sidecar records. A strip with no
- * sidecar, or no matte record, was not matted from a flat background: nothing to check.
- */
-export function manifestReasons(worldRoot, manifestPath, limit) {
-  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-  const strip = join(worldRoot, manifest.source.path);
-  const sidecar = `${strip}.provenance.json`;
-  const count = manifest.frames?.count ?? 1;
-  const backgrounds = existsSync(sidecar) ? stripBackgrounds(JSON.parse(readFileSync(sidecar, "utf8")), count) : [];
-  if (!backgrounds.some(Boolean))
-    return [{ check: "matting-fringe", passed: true, reason: `${manifest.source.path}: no matte background recorded in its provenance, nothing to check` }];
-  return fringeReasons(stripFrames(decodePng(readFileSync(strip)), count), backgrounds, limit);
-}
-
-/** A counter-example: each soft edge pixel's colour mixed with the background, as a matte that kept it. */
-export function fringed(frame, background) {
-  const data = new Uint8Array(frame.data);
-  for (let i = 0; i < data.length; i += 4) {
-    const a = data[i + 3];
-    if (a === 0 || a === 255) continue;
-    for (let k = 0; k < 3; k++) data[i + k] = Math.round((a / 255) * data[i + k] + (1 - a / 255) * background[k]);
-  }
-  return { width: frame.width, height: frame.height, data };
-}
-
-// Assetgrove's edge-halo share (halo.ts, 64 distance), for comparison only.
-function assetgroveHalo(frame) {
-  let edge = 0;
-  let halo = 0;
-  for (let y = 0; y < frame.height; y++)
-    for (let x = 0; x < frame.width; x++) {
-      const i = (y * frame.width + x) * 4;
-      const a = frame.data[i + 3];
-      if (a === 0 || a === 255) continue;
-      const near = neighbours(frame, x, y);
-      if (near.length === 0) continue;
-      edge++;
-      const c = [frame.data[i], frame.data[i + 1], frame.data[i + 2]];
-      if (Math.min(...near.map((j) => dist(frame.data, j, c))) > 64) halo++;
-    }
-  return edge === 0 ? 0 : halo / edge;
-}
-
-const PALE_FUR = hex("#e2d7c2");
-const PALE_BACKGROUND = hex("#f2efe8");
-
-// Pale-fur version of a frame: each colour 70% toward the pale fur, alpha unchanged.
-function paleFur(frame) {
-  const data = new Uint8Array(frame.data);
-  for (let i = 0; i < data.length; i += 4)
-    for (let k = 0; k < 3; k++) data[i + k] = Math.round(data[i + k] * 0.3 + PALE_FUR[k] * 0.7);
-  return { width: frame.width, height: frame.height, data };
-}
-
-// Soft strands: transparent pixels beside the figure take the nearest opaque colour at alpha 96.
-function softStrands(frame) {
-  const out = new Uint8Array(frame.data);
-  const { width, height, data } = frame;
-  for (let y = 0; y < height; y++)
-    for (let x = 0; x < width; x++) {
-      const i = (y * width + x) * 4;
-      if (data[i + 3] !== 0) continue;
-      let best = null;
-      let bd = Infinity;
-      for (const j of neighbours(frame, x, y)) {
-        const p = j / 4;
-        const d = Math.hypot((p % width) - x, Math.floor(p / width) - y);
-        if (d < bd) [bd, best] = [d, j];
-      }
-      if (best === null) continue;
-      out.set([data[best], data[best + 1], data[best + 2], 96], i);
-    }
-  return { width, height, data: out };
-}
-
-const read = (root, p) => decodePng(readFileSync(join(root, p)));
-const softEdge = (frame) => frameFringe(frame, [0, 0, 0]).edgePixels;
-const worst = (frame, backgrounds) => Math.max(...backgrounds.map((b) => fringeShare(frameFringe(frame, b))));
-
-/** Recomputes the calibration numbers from the repository's approved frames and run-time counter-examples. */
-export async function calibrate(root) {
-  const sheet = sheetBackground(read(root, "docs/design/reference/jimothy-sprite-sheet.png"));
-  const cell = read(root, "references/jimothy/sheet-cell-03.png");
-  const approved = [];
-  const manifests = join(root, "assets/manifests");
-  for (const dir of readdirSync(manifests).sort())
-    for (const file of readdirSync(join(manifests, dir)).filter((f) => f.endsWith(".json")).sort()) {
-      const m = JSON.parse(readFileSync(join(manifests, dir, file), "utf8"));
-      if (m.review?.status !== "approved") continue;
-      const frames = stripFrames(read(root, m.source.path), m.frames.count);
-      frames.forEach((f, k) =>
-        approved.push({ source: m.source.path, frame: k + 1, softEdge: softEdge(f), share: worst(f, [sheet, hex("#e0e0e0"), hex("#ffffff")]) }),
-      );
-    }
-  approved.push({ source: "references/jimothy/sheet-cell-03.png", frame: 1, softEdge: softEdge(cell), share: worst(cell, [sheet]) });
-  const pale = fringed(paleFur(cell), PALE_BACKGROUND);
-  return {
-    approved,
-    worstShare: Math.max(...approved.map((a) => a.share)),
-    // Frames with any soft edge pixel: only these can score above 0 (fringeShare is 0 with no soft edge).
-    softEdgeFrames: approved.filter((a) => a.softEdge > 0),
-    fringed: fringeShare(frameFringe(fringed(cell, sheet), sheet)),
-    paleFringed: fringeShare(frameFringe(pale, PALE_BACKGROUND)),
-    softStrands: fringeShare(frameFringe(softStrands(cell), sheet)),
-    assetgroveHaloPale: assetgroveHalo(pale),
-    background: toHex(sheet),
+/** The validator's decide: a POST to the write step's relay, whose URL carries the token. */
+function relayDecide() {
+  const url = process.env.RACCOON_HALO_DECIDE;
+  return async (request) => {
+    if (!url) throw new Error("no halo judge: write through node art/tools/halo.mjs");
+    const body = { ...request, images: request.images.map((im) => ({ mediaType: im.mediaType, base64: Buffer.from(im.bytes).toString("base64") })) };
+    const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || json.error) throw new Error(json.error ?? `halo judge answered ${res.status}`);
+    return json;
   };
 }
 
-function cli(argv) {
+const line = (r) => {
+  const where = `frame ${r.frame}`;
+  if (r.halo === false)
+    return `matting-halo: passed: ${where}: ${r.call ? `no halo visible (probability ${r.probability}, fringe share ${pct(r.fringeShare)} of ${r.softEdgePixels} soft edge pixels)` : r.reason ?? "no soft edge pixel, not judged"}`;
+  if (r.halo === true)
+    return `matting-halo: FAILED: ${where}: a halo of ${r.matte} is visible (probability ${r.probability}, fringe share ${pct(r.fringeShare)} of ${r.softEdgePixels} soft edge pixels)`;
+  return `matting-halo: FAILED: ${where}: not judged: ${r.error}`;
+};
+
+export async function validate(manifestPath, profile, decide = relayDecide()) {
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  const strip = resolve(here, "../..", manifest.source.path);
+  const sidecar = `${strip}.provenance.json`;
+  const count = manifest.frames?.count ?? 1;
+  const provenance = existsSync(sidecar) ? JSON.parse(readFileSync(sidecar, "utf8")) : undefined;
+  const mattes = stripBackgrounds(provenance, count);
+  if (!mattes.some(Boolean)) return { lines: [`matting-halo: passed: ${manifest.source.path}: no matte background recorded in its provenance, nothing to check`], ok: true };
+  const grounds = profile.animation.matting.grounds;
+  const frames = await judgeStrip(stripFrames(decodePng(readFileSync(strip)), count), mattes, { grounds, decide });
+  provenance.matting = { halo: { check: "art/tools/fringe.mjs", grounds, frames } };
+  writeFileSync(sidecar, `${JSON.stringify(provenance, null, 2)}\n`);
+  return { lines: frames.map(line), ok: frames.every((f) => f.halo === false) };
+}
+
+async function cli(argv) {
   const args = argv.slice(2);
   const opt = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
-  const profile = JSON.parse(readFileSync(resolve(here, "../target-profile.json"), "utf8"));
-  const limit = profile.animation.matting.fringeShare;
   const manifest = opt("--manifest");
   if (manifest !== undefined) {
-    // The validator's form: one line per reason, exit 1 when a frame fails.
-    const reasons = manifestReasons(resolve(here, "../.."), resolve(manifest), limit);
-    for (const r of reasons) console.log(`matting-fringe: ${r.passed ? "passed" : "FAILED"}: ${r.reason}`);
-    return reasons.every((r) => r.passed) ? 0 : 1;
+    const profile = JSON.parse(readFileSync(resolve(here, "../target-profile.json"), "utf8"));
+    const { lines, ok } = await validate(resolve(manifest), profile);
+    for (const l of lines) console.log(l);
+    return ok ? 0 : 1;
   }
   const file = args.find((a) => !a.startsWith("--") && args[args.indexOf(a) - 1] !== "--background" && args[args.indexOf(a) - 1] !== "--frames");
   const bg = opt("--background");
@@ -270,12 +246,12 @@ function cli(argv) {
     console.error("usage: node art/tools/fringe.mjs --manifest <manifest.json>\n       node art/tools/fringe.mjs <png> --background #rrggbb [--frames N]");
     return 2;
   }
-  const frames = stripFrames(decodePng(readFileSync(file)), count);
-  const reasons = fringeReasons(frames, hex(bg), limit);
-  const shares = frames.map((f) => fringeShare(frameFringe(f, hex(bg))));
-  const passed = reasons.every((r) => r.passed);
-  console.log(JSON.stringify({ passed, reasons, shares }, null, 2));
-  return passed ? 0 : 1;
+  const evidence = stripFrames(decodePng(readFileSync(file)), count).map((f) => {
+    const e = haloEvidence(f, hex(bg));
+    return { softEdgePixels: e.softEdgePixels, fringeShare: Number(e.fringeShare.toFixed(4)) };
+  });
+  console.log(JSON.stringify({ evidence }, null, 2));
+  return 0;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = cli(process.argv);
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = await cli(process.argv);
