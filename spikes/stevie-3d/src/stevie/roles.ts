@@ -64,3 +64,16 @@ export function breathingBones(
   if (roles.bones.head !== null) bones.set(roles.bones.head, { part: "head", order: 0 });
   return bones;
 }
+
+/**
+ * The role the record gives a loaded bone. The record holds the file's own names; three's GLTFLoader sanitises
+ * `node.name` (it drops `[ ] . : /` and turns whitespace into `_`, so `tripo::Spine_0` loads as `tripoSpine_0`)
+ * and keeps the file's name in `userData.name`, so the lookup is by that and falls back to `name`.
+ */
+export function boneRole(
+  bones: ReadonlyMap<string, { part: "tail" | "spine" | "head"; order: number }>,
+  node: { name: string; userData?: { name?: unknown } },
+): { part: "tail" | "spine" | "head"; order: number } | undefined {
+  const own = node.userData?.name;
+  return bones.get(typeof own === "string" ? own : node.name);
+}

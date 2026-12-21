@@ -1017,7 +1017,7 @@ async function checkFacts() {
 async function checkRoles() {
   const load = (path) => import(pathToFileURL(join(root, path)).href);
   const { rigFacts, mapRoles, parseRoles } = await load("spikes/stevie-3d/scripts/roles.mjs");
-  const { pickClips, breathingBones } = await load("spikes/stevie-3d/src/stevie/roles.ts");
+  const { pickClips, breathingBones, boneRole } = await load("spikes/stevie-3d/src/stevie/roles.ts");
   const names = ["Armature", "Hips", "Spine", "Chest", "Neck", "Head", "HeadTop_End", "Detail_Ear_L", "Tail_01", "Tail_02"];
   const at = (name) => names.indexOf(name);
   const children = { Armature: ["Hips"], Hips: ["Spine", "Tail_01"], Spine: ["Chest"], Chest: ["Neck"], Neck: ["Head"], Head: ["HeadTop_End", "Detail_Ear_L"], Tail_01: ["Tail_02"] };
@@ -1084,6 +1084,12 @@ async function checkRoles() {
   for (const bone of ["Detail_Ear_L", "HeadTop_End"]) if (named.has(bone)) fail("roles", `${bone} is not in the record and must not be animated`);
   const withExtras = breathingBones({ clips: mapping.clips, bones: { tail: ["Tail_01", "Detail_Ear_L"], spine: ["Spine"], head: "HeadTop_End" } });
   for (const bone of ["Detail_Ear_L", "HeadTop_End"]) if (!withExtras.has(bone)) fail("roles", `${bone} is named in the record and must be animated`);
+  const { PropertyBinding } = await import("three");
+  const loaded = (name) => ({ name: PropertyBinding.sanitizeNodeName(name), userData: { name } });
+  const colons = breathingBones({ clips: mapping.clips, bones: { tail: [], spine: ["tripo::Spine_0"], head: "tripo::Head_0" } });
+  for (const bone of ["tripo::Spine_0", "tripo::Head_0"])
+    if (!boneRole(colons, loaded(bone))) fail("roles", `the recorded bone ${bone} must be found on the loaded bone ${loaded(bone).name}`);
+  if (boneRole(colons, loaded("tripo::Detail_Ear_L"))) fail("roles", "a loaded bone the record does not name must not be animated");
 
   const walkDir = async (dir) => {
     const found = [];

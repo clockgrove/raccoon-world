@@ -11,7 +11,7 @@ import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { fitRig, type Joint, type V3 } from "./fit.js";
-import { breathingBones, pickClips, type Roles } from "./roles.js";
+import { boneRole, breathingBones, pickClips, type Roles } from "./roles.js";
 
 // biome-ignore lint/suspicious/noExplicitAny: three ships no type declarations (see three-shim.d.ts)
 type Any = any;
@@ -668,7 +668,7 @@ function breathingIdle(scene: Any, roles: Roles): Any {
   };
   scene.traverse((node: Any) => {
     if (!node.isBone) return;
-    const role = bones.get(node.name);
+    const role = boneRole(bones, node);
     if (!role) return;
     const [axis, degrees, cycles] = rules[role.part];
     const lag = role.part === "tail" ? role.order * 0.6 : 0;
