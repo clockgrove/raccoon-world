@@ -11,15 +11,25 @@
 //   node scripts/generate.mjs tripo-fetch           maintainer: downloads the Tripo tasks' files (fresh URLs)
 //   node scripts/generate.mjs keep <name> <provider|fit> <glb> [walk=<glb>] <why…>
 //                                                   names a generated model for the report to render
+//   node scripts/generate.mjs roles <glb>...        one model call per rigged GLB: which bones are tail/spine/head and
+//                                                   which clips are idle/walk, recorded in the file's provenance
+//                                                   (fal, meshy, tripo and tripo-fetch run it on the GLBs they download;
+//                                                   a GLB with no bones or clips records an empty mapping, no call)
+//
+// STEVIE_3D_MEDIA overrides the media directory (default spikes/stevie-3d/media); the ledger lives inside it.
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { createGateway, generateText } from "ai";
 import { cropRgba, decodePng, encodePng } from "./png.mjs";
+import { ROLES_MODEL, mapRoles, rigFacts } from "./roles.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const media = path.join(root, "media");
+const media = process.env.STEVIE_3D_MEDIA
+  ? path.resolve(process.env.STEVIE_3D_MEDIA)
+  : path.join(root, "media");
 const LEDGER = path.join(media, "provenance.json");
 const SHEET = path.resolve(root, "../../docs/design/reference/jimothy-sprite-sheet.png");
 /** The issue's cap for all generation in this spike; each call reserves its cost first. */
@@ -630,6 +640,7 @@ async function tripo(fromTask) {
  */
 async function tripoFetch() {
   const book = await ledger();
+  const written = [];
   for (const record of book.calls.filter((c) => c.provider === "Tripo" && c.tasks)) {
     for (const [role, id] of Object.entries(record.tasks)) {
       if (role === "rigCheck") continue;
@@ -650,12 +661,91 @@ async function tripoFetch() {
           taskId: id,
           fetchedBy: "tripo-fetch (maintainer, outside the sandbox)",
         };
+        written.push(name);
         console.log(`${record.id}: wrote media/${name} (${bytes.length} bytes)`);
       }
     }
   }
   await saveLedger(book);
+  await recordRoles(written);
   return { id: "tripo-fetch", status: "done" };
+}
+
+/**
+ * For each rigged GLB among `names`, one model call decides which bones and clips play which role, and the
+ * mapping is recorded in the file's provenance. An unrigged GLB records an empty mapping with no call.
+ */
+async function recordRoles(names) {
+  for (const name of names.filter((n) => n.endsWith(".glb"))) {
+    const first = await ledger();
+    if (!first.files[name]) throw new Error(`media/${name} is not a recorded generated file`);
+    const bytes = await readFile(path.join(media, name));
+    const facts = rigFacts(bytes);
+    if (!facts.bones.length && !facts.clips.length) {
+      first.files[name].roles = {
+        mapping: (await mapRoles(facts, null)).mapping,
+        model: null,
+        call: null,
+        answer: null,
+        note: "no bones or clips: nothing to map, no call",
+      };
+      await saveLedger(first);
+      continue;
+    }
+    const id = `roles-${name}-${Date.now()}`;
+    let result;
+    await call(
+      {
+        id,
+        step: "bone and clip roles (one model call)",
+        provider: "Vercel AI Gateway",
+        model: ROLES_MODEL,
+        endpoint: process.env.AI_GATEWAY_BASE_URL ?? "the AI SDK gateway provider's default base URL",
+        parameters: { file: name, sha256: sha256(bytes) },
+        reservedUsd: 0.05,
+      },
+      async () => {
+        const gateway = createGateway({
+          apiKey: key("AI_GATEWAY_API_KEY"),
+          ...(process.env.AI_GATEWAY_BASE_URL ? { baseURL: process.env.AI_GATEWAY_BASE_URL } : {}),
+        });
+        let generated;
+        result = await mapRoles(facts, async (prompt) => {
+          generated = await generateText({ model: gateway(ROLES_MODEL), prompt });
+          return generated.text;
+        });
+        const cost = Number(generated.providerMetadata?.gateway?.cost);
+        const measured = Number.isFinite(cost);
+        return {
+          record: {
+            usage: generated.usage ?? null,
+            costUsd: measured ? cost : 0.05,
+            costBasis: measured
+              ? "the cost the AI Gateway reports in the response's provider metadata"
+              : "the reservation (the response reported no cost)",
+          },
+          files: {},
+        };
+      },
+    );
+    const book = await ledger();
+    book.files[name].roles = {
+      mapping: result.mapping,
+      model: ROLES_MODEL,
+      call: id,
+      answer: result.answer,
+    };
+    await saveLedger(book);
+    console.log(`${id}: recorded roles for ${name}`);
+  }
+}
+
+/** Runs a generating step, then records roles for the files its call wrote. */
+async function withRoles(run) {
+  const record = await run();
+  const book = await ledger();
+  await recordRoles(Object.keys(book.files).filter((n) => book.files[n].call === record.id));
+  return record;
 }
 
 /** Records which generated file the report renders as model `name`, how it is rigged, and why. */
@@ -677,15 +767,19 @@ async function keep(name, rig, glb, ...rest) {
 const [step, arg, ...more] = process.argv.slice(2);
 const steps = {
   turnaround,
-  fal: () => fal(arg),
-  meshy,
-  tripo: () => tripo(arg),
+  fal: () => withRoles(() => fal(arg)),
+  meshy: () => withRoles(meshy),
+  tripo: () => withRoles(() => tripo(arg)),
   "tripo-fetch": tripoFetch,
   keep: () => keep(arg, ...more),
+  roles: async () => {
+    await recordRoles([arg, ...more].filter(Boolean));
+    return { id: "roles", status: "done" };
+  },
 };
 if (!steps[step]) {
   console.error(
-    "usage: generate.mjs turnaround | fal <multi|three-quarter|three-quarter-1536> | meshy | tripo [model-task] | tripo-fetch | keep …",
+    "usage: generate.mjs turnaround | fal <multi|three-quarter|three-quarter-1536> | meshy | tripo [model-task] | tripo-fetch | keep … | roles <glb>...",
   );
   process.exit(2);
 }
