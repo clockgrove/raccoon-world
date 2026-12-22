@@ -26,9 +26,9 @@ The declared and owner-approved (Kirk, 2026-11-07) rubric for the first cognitiv
 
 ## Recording a real-route run
 
-1. Bind `ANTHROPIC_API_KEY` or `AI_GATEWAY_API_KEY` to the runtime (the repository's organization
-   secrets of those names; locally, the developer's shell). Without either key Stevie answers from
-   the scripted fixture, which is what CI runs.
+1. Bind `ANTHROPIC_API_KEY` or `VERCEL_AI_GATEWAY_API_KEY` to the runtime (the repository's
+   organization secrets of those names; locally, the developer's shell). Without either key Stevie
+   answers from the scripted fixture, which is what CI runs.
 2. Talk to Stevie in the right rail, ask for one thing in the yard, then open Why.
 3. Read the run's steps: the model name, tokens and cost, and the `world_command_proposal` step.
 4. Score the four rubric rows for each of the three conversations and attach the transcripts.
@@ -36,5 +36,5 @@ The declared and owner-approved (Kirk, 2026-11-07) rubric for the first cognitiv
 The gateway's own live check (`CLOCKGROVE_MODEL_LIVE=1 pnpm --filter @clockgrove/model-gateway
 test:live`) proves the route answers. It never runs by default. The manual real-provider workflow
 is "Model live check" (`.github/workflows/model-live.yml`): run it from the Actions tab. It is
-dispatch only and reads the organization secrets `ANTHROPIC_API_KEY` and `AI_GATEWAY_API_KEY`. A
-live run is a maintainer step after merge, not a merge condition.
+dispatch only and reads the organization secrets `ANTHROPIC_API_KEY` and
+`VERCEL_AI_GATEWAY_API_KEY`. A live run is a maintainer step after merge, not a merge condition.

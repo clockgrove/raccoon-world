@@ -38,7 +38,7 @@ const ARM_TIMEOUT_MS = 400_000;
 const SPEND_CAP_USD = 10;
 /** What the generation run found about the services (plan comment, assumptions 1 and 12). */
 const SERVICE_FINDINGS = [
-  "Vercel AI Gateway (AI_GATEWAY_API_KEY): its /v1/models catalogue lists image models (openai/gpt-image-*, Gemini image, FLUX and others) and no image-to-3D or rigging model; the turnaround used openai/gpt-image-2 through /v1/images/edits, costed from the gateway's /v1/credits balance",
+  "Vercel AI Gateway (VERCEL_AI_GATEWAY_API_KEY): its /v1/models catalogue lists image models (openai/gpt-image-*, Gemini image, FLUX and others) and no image-to-3D or rigging model; the turnaround used openai/gpt-image-2 through /v1/images/edits, costed from the gateway's /v1/credits balance",
   "Anthropic: no image-to-3D, rigging or image-generation model; no key in the run",
   "OpenAI directly: not available or needed (the owner's decision: GPT-image through AI Gateway)",
   "fal.ai (FAL_KEY, the owner's choice): TRELLIS.2 image-to-3D at fal-ai/trellis-2 and fal-ai/trellis-2/multi; no quadruped rigger (its one rigging endpoint is Meshy's humanoid rig). fal.ai's web pages and billing API are outside the run's egress allowance, so its price is the listed per-call price and its licence terms are a maintainer check",
