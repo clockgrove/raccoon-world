@@ -8,4 +8,4 @@ allowBuilds:
 # explicitly (#235: use the newest published Clockgrove). It names only that version, and it can go
 # once the version is a day old or is replaced.
 minimumReleaseAgeExclude:
-  - clockgrove@0.17.0
+  - clockgrove@0.75.0

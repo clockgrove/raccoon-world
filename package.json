@@ -13,7 +13,7 @@
     "slice": "node spikes/ceiling-3d/scripts/ceiling.mjs journey && node spikes/quality-lab/scripts/lab.mjs journey"
   },
   "devDependencies": {
-    "clockgrove": "0.17.0",
+    "clockgrove": "0.75.0",
     "playwright": "1.66.0",
     "three": "0.187.0",
     "vite": "8.4.3",
