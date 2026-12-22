@@ -33,11 +33,19 @@ state hash depends on it. Every value below is a resource the shared conformance
   carrying the portal).
 - **Policies**: one clock policy and one `clockgrove.world-behavior-policy` (`grove-yard-4`) covering the clock
   ratio, a three-day weather cycle with day and night, needs, utility, growth and resources, gestation, aging and
-  death. Its utility record declares ambiguity (`score-margin` with `maxMargin` 0, so exact score ties are
-  ambiguous, and the novelty condition `unperceived-target`): such a decision still takes its routine choice and
-  records one planning request beside its trace, never executed
+  death. Its utility record declares ambiguity: `score-margin` with `maxMarginBp` 1, so a choice whose top two
+  valid options score within 0.01% of the top score is a close call (exact ties included), and the novelty
+  condition `unperceived-target`. Every such close call goes to the policy's one decision point, `close-call`
+  (`decisionPoints`, trigger `declared-ambiguity`): the model behind the `grove.close-call` alias in
+  `runtime.json` picks from the menu of options the engine already made valid (`candidates: "kernel-valid"`),
+  and the utility scorer's top pick is the fallback (`fallback: "utility-top-pick"`) whenever no answer comes, an
+  answer is off the menu or the point's budget is spent. The kernel makes no model calls: the answer arrives as
+  input, the journal records the menu, the answer and the choice, and replay checks them. With no answer, as in
+  `clockgrove pack check`, every close call takes the utility top pick, and each scenario golden records it as a
+  `decision-point` record with answer `no-model`
   ([utility decisions](https://github.com/clockgrove/clockgrove/blob/main/packages/kernel/docs/utility-decisions.md)).
-  Its household, growth and weather causes are recorded below. Its shelter and hunger weights set the threshold below ([Hunger against rain](#hunger-against-rain)), and its
+  Its household, growth and weather causes are recorded below. Its shelter and hunger weights are the fallback
+  scorer that ranks the options; how they meet is in [Hunger against rain](#hunger-against-rain), and its
   water sources and meal size follow [Water](#water). Beside it, a belief policy (`grove.belief`) and a perception
   policy (`grove.perception`) turn on learning; see [Learning](#learning).
 - **Scripted cognition** (`grove.learning`): only the three entries an engine mechanic needs at a fixed instant;
@@ -107,21 +115,26 @@ Stevie's memories of the snack dish, his belief in it and the kit's belief attri
 
 ## Hunger against rain
 
-`grove-yard-4` weighs shelter at 926 (`shelterWeight`) against hunger at 5000 (`hungerWeight`), so a hungry
-raccoon eats in the rain instead of sheltering next to food.
+Whether a hungry raccoon next to food eats in the rain or shelters is a judgement where the two are close, and a
+clear call where they are not. `grove-yard-4`'s utility weights, shelter 926 (`shelterWeight`) and hunger 5000
+(`hungerWeight`), are the fallback scorer: they rank the valid options and name the top pick. No weight is tuned to
+put the cut at a particular hunger.
 
-- **Threshold: hunger 6000.** Take a dry raccoon in the heaviest rain (9000), with the den (protection 9000) and
-  cat food 18 hours old (freshness 2500) both at distance 0. It shelters at hunger 6000 or below and eats above it.
-  Its scores are 1250 × hunger for the food and 7,500,600 for the den, so hunger 6000 scores 7,500,000 and 6001
-  scores 7,501,250.
-- **Why 6000.** Hunger rises 800 a day and turns urgent at 7000 (`urgentHunger`), where health starts to fall.
-  A raccoon that shelters at 6000 or below reaches at most 6800 by its next daily decision, so it eats before
-  hunger costs health. This is the hardest case for household food in the pack: Gracie decides at midnight, when the food
-  that appeared at 6:00 is 18 hours old.
-- **Other cases.** Food weighs hunger × freshness, and shelter weighs (wetness + rain) × protection. Fresher food,
-  lighter rain or a weaker shelter lowers the threshold; with fresh food it is 1500. Wetness raises it, and from
-  wetness 9000 the reflex shelters whatever the hunger.
-- **Proof.** The `hungry-in-the-rain` scenario.
+- **Clear calls.** Food weighs hunger × freshness, and shelter weighs (wetness + rain) × protection. When one
+  option leads by more than 0.01% of the top score, the raccoon takes the top pick. In the `hungry-in-the-rain`
+  golden, Gracie, dry in the heaviest rain (9000) with the den (protection 9000, 7,500,600) and 18-hour-old cat
+  food (freshness 2500, 1250 × hunger) both at distance 0, shelters at hunger 5000 (6,250,000) and eats at 6200
+  (7,750,000).
+- **Close calls.** Near the point where the two cross, the scores are within the band: at hunger 6000 the food
+  scores 7,500,000 against the den's 7,500,600 (a margin of 600), and at 6001 it scores 7,501,250 (a margin of
+  650), both inside the 750 that 0.01% of the top score allows. So are exact ties, such as Gracie's first choice
+  between staying and the den she is in (both 0). Each goes to the `close-call` decision point, where a model
+  picks from the engine's valid options; without an answer the utility top pick stands, recorded as a
+  `decision-point` record.
+- **What stays deterministic.** Hunger rises 800 a day and turns urgent at 7000 (`urgentHunger`), where health
+  starts to fall. From wetness 9000 the shelter reflex shelters whatever the hunger; a reflex is not a utility
+  choice, so it never reaches the decision point. `discomfortThreshold` and `wetThreshold` are unchanged.
+- **Proof.** The `hungry-in-the-rain`, `street-dwell` and `cedar-growth` scenarios.
 
 ## Closed-world material policy
 
@@ -212,8 +225,8 @@ The bowls stay co-located with the home food: den at (8000, 22000), snack house 
 compost heap 2.2 m from the den mouth at (10000, 23000). That keeps food and water within the 5 m
 perception range, including for newborns. A meal relieves 1200 hunger against 800 daily hunger growth:
 two meals repay a day spent drinking or sheltering. Thirst grows 100 a day and a drink relieves 1000, so one
-drink lasts ten days. Utility weighs hunger and thirst at 5000; the 926 shelter weight preserves the
-hunger-6000 rain threshold above.
+drink lasts ten days. Utility weighs hunger and thirst at 5000, beside the 926 shelter weight of the fallback
+scorer in [Hunger against rain](#hunger-against-rain).
 
 ### Pressures in the one-year run
 
@@ -255,17 +268,17 @@ Each scenario in `scenarios/` has a golden of the same name in `goldens/`.
 | `closed-world-resources` | Finite household refills; an attributed carried and stashed meal; exact heavy/half-rain bowl collection before the first household visit; evaporation and different choices at a wet versus dry puddle |
 | `favorite-snack-house` | On day 102 Stevie, hungry at the trash front and knowing nothing of the snack dish, smells it 15.8 m away and chooses it (no belief, no memory, `expectation` 0). He eats there: the journaled `resource.consumed` is a firsthand episode and forms his belief that the dish relieves his hunger (7500). His next hungry decision, on day 103, picks the dish citing that belief and episode (`expectation` 7500) and no `scripted:` reference; his meal there reinforces the belief to 8500. No step commands a walk or a meal |
 | `empty-snack-dish` | Stevie learns the dish as in `favorite-snack-house`; then a cat empties it (a `resource.consume` with no consumer) on day 103 and again on day 104. On day 104, in heavy rain that masks its smell, he picks the dish on his belief alone (`perceived` 0, `expectation` 7500), arrives to find it empty and eats nothing: his arrival is a contradicting `movement.completed` episode, and his belief falls from 6500 to 1500 and is contradicted. His decision at arrival excludes the dish as `unavailable` with no belief reference, and on day 105, smelling it again, he scores it with `expectation` 0 and cites no belief: it is no longer a believed food source |
-| `hungry-in-the-rain` | Gracie is dry in the heaviest rain with the cat-food bowl at distance 0: on day 122, at hunger 5000, she shelters in the den, and on day 125, at 6200 after a day spent drinking, past the 6000 threshold, she eats from the cat-food bowl and stays dry. No actor's hunger turns urgent. In the `no-food-in-reach` variant the cat-food bowl is retired, her hunger crosses 7000 and the hunger alarm fires |
+| `hungry-in-the-rain` | Gracie is dry in the heaviest rain with the cat-food bowl at distance 0: on day 122, at hunger 5000, she shelters in the den, and on day 125, at 6200 after a day spent drinking, well outside the close-call band, she eats from the cat-food bowl and stays dry: both are clear calls. Close calls in the run reach the `close-call` decision point and take the utility top pick, with no model answer: Gracie's first-night tie between staying and the den, and Stevie's choice of the snack dish over the cat food, 415 apart. No actor's hunger turns urgent. In the `no-food-in-reach` variant the cat-food bowl is retired, her hunger crosses 7000 and the hunger alarm fires |
 | `thirsty-raccoons-drink` | On day 112 Gracie, at thirst 1200, drinks from the den bowl at distance 0: one drink, thirst 200, and she never moves. Stevie, who found the snack dish himself, has the snack-house bowl at hand. After the drink her meals pay it back: hunger 5800, then 5400. In the `no-bowl-in-reach` variant the den bowl is retired and neither Gracie nor the kit ever drinks: the rain puddle is beyond their smell |
 | `rain-shelter-comfort` | An exposed raccoon gets wetter and less comfortable under rain, a sheltered one does not get wetter, perception differs by location, and a live run equals a fast-forward run |
 | `food-decay-and-conservation` | Household food is transferred, decays and is consumed until depleted; a retried command does nothing twice; quantities never go negative and consumed plus remaining is conserved |
-| `cedar-growth` | A continuous live run and an aggregated fast-forward run cross the same cedar stages, in both progressions |
+| `cedar-growth` | A continuous live run and an aggregated fast-forward run cross the same cedar stages, in both progressions. Every ambiguous choice in both runs (Gracie's first-night tie, Stevie's snack dish over the cat food, a kit's tie between the cat food and the water bowl) reaches the `close-call` decision point and takes the utility top pick; no planning request is left unanswered |
 | `birth-and-parentage` | A gestation that spans a restart and a fast-forward ends in exactly one `lifecycle.born`; the child's lifecycle entry names its parents and household; an uninterrupted run is equivalent |
 | `social-learning` | On day 107 the cat-food bowl is taken in. Gracie, finding no food at home and not perceiving the snack dish from the den, picks the trash can; on day 109, at the trash front, she smells the dish, walks there and eats: her journaled meal is her episode and her firsthand belief. She then tells the kit (`social.tell`, journaled `social.told`); the kit's belief about the dish is testimony, hearsay from Gracie, formed at the Tell and weighted by its trust in her (3750), not a copied memory. Before the Tell the kit has no belief about the dish; at its next hungry decision, on day 110 in the rain, it picks the dish citing the Gracie-attributed belief (`expectation` 3750). In the `no-tell` variant Gracie learns the same but tells nothing, and the kit, with no belief in the dish, shelters in the den |
 | `death-and-successor` | Stevie dies, takes no later decision, keeps his `objectId` and `archetypeId`, and the successor intent names a distinct id that is no entity; a belief attributed to him and effective after his death never reaches a decision, one effective before it still does, and his own scripted memory effective after his death is never used |
 | `months-fast-forward` | Over 61 simulated days weather changes, plant growth stages, resource consumption and decay, lifecycle stage changes, remaining schedules and rule budget outcomes are recorded, and differently stepped runs are equivalent |
 | `differential-perception` | One event gives a nearby, a sheltered, a privacy-reduced (access `reduce`) and an absent actor four distinct perception outcomes; the inattentive case waits for the attention factor (Wave 6 RW-0605) |
-| `street-dwell` | Four visitors step into the street buffer: the stroller's remain falls ten minutes after its entry, during its own slow 12-minute stroll along the street; the lingerer stays put and gets one `movement.region-remained` ten minutes after entering; the passer steps back out first, so its dwell is cancelled and never fires; the returner leaves and re-enters, and its one remain counts from the second entry. Live (5-minute steps) and fast-forward progression give equal movement events. Gracie's first decision ties staying with seeking the den she is in: she takes the fallback (the den) and each run records exactly one planning request, the same record in both runs (both reach it in their opening fast-forward step) |
+| `street-dwell` | Four visitors step into the street buffer: the stroller's remain falls ten minutes after its entry, during its own slow 12-minute stroll along the street; the lingerer stays put and gets one `movement.region-remained` ten minutes after entering; the passer steps back out first, so its dwell is cancelled and never fires; the returner leaves and re-enters, and its one remain counts from the second entry. Live (5-minute steps) and fast-forward progression give equal movement events. Gracie's first decision ties staying with seeking the den she is in: it reaches the `close-call` decision point with the menu stay or den, no model answers, and she takes the fallback (the den); both runs record the same decision-point record (both reach it in their opening fast-forward step) |
 | `fence-gap-portal` | On day 102 Stevie smells the snack dish and routes to it through the open fence gate, crossing it as he steps off `fence-gap`; closing, reopening and using it refuse with stable checks when they do not apply; with the gate closed after that visit the snack dish is `unreachable`, he reroutes to the trash can, and the kit's moves from off the anchor graph to `snack-door` and into the snack house are refused; interrupted on the gate hop, Stevie keeps his crossing and the gate can close behind him |
 | `boundary-walk` | A scenario-created visitor’s moves pass world time across boundaries, and each boundary lands inside the move at its exact time: a slow street stroll across 6:00 as the household delivers food, its dwell falls due and every deferred decision waits for its end; walks across dusk, across midnight as the rain begins and across dawn as food spoils and household deliveries occur (`movement.start`); an interrupt after the rain ends (`movement.interrupt`); a replan as the herb reaches its next stage (`movement.replan`); and a slow trip through the fence gate at dusk as rain begins again (`portal.use`). A replan two days ahead and a walk across the other raccoons' decision time are refused (`movement.passed-time@1`). Live (1-hour steps) and fast-forward runs end in equal final states, revision aside |
 
