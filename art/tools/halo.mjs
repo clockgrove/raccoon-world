@@ -8,7 +8,7 @@
 // Usage: node art/tools/halo.mjs [--provider-script <file>] [--cap <usd>] -- <assetgrove command and args...>
 //
 // The relay listens on 127.0.0.1 for the life of the command and accepts only POST /<token>. Its URL goes to the
-// command in RACCOON_HALO_DECIDE. A real call needs --cap and AI_GATEWAY_API_KEY (never printed); the route's
+// command in RACCOON_HALO_DECIDE. A real call needs --cap and VERCEL_AI_GATEWAY_API_KEY (never printed); the route's
 // estimate is reserved before each call and a call that would pass the cap is refused. When RACCOON_HALO_CALLS names
 // a file, the call count is written there as {"calls":N} at exit.
 import { spawn, spawnSync } from "node:child_process";
@@ -46,8 +46,8 @@ async function makeProvider({ providerScript, cap }) {
     return { provider: new ScriptedProvider(script), model: identity.model, route: "scripted:matting-halo", reserve: 0, cap: Infinity };
   }
   if (!(cap > 0)) throw new Error("a real halo judge needs --cap <usd>");
-  const key = process.env.AI_GATEWAY_API_KEY;
-  if (!key) throw new Error("AI_GATEWAY_API_KEY is not set");
+  const key = process.env.VERCEL_AI_GATEWAY_API_KEY;
+  if (!key) throw new Error("VERCEL_AI_GATEWAY_API_KEY is not set");
   const { VercelGateway } = await load("src/gateway/vercel.ts");
   // Workaround until Assetgrove has a write-time decision hook for a world's validator (AGENTS.md: a platform change
   // is an Assetgrove issue). clockgrove/assetgrove#1284 ("A hook for a world's validator to make a recorded `decide`

@@ -32,7 +32,7 @@ The candidates were generated on Kirk's box from these photos plus `gracie-and-s
 
 ```sh
 node art/tools/turnaround.mjs gracie --dry-run   # forecast: no key, no spend
-node art/tools/turnaround.mjs gracie             # needs AI_GATEWAY_API_KEY in the environment
+node art/tools/turnaround.mjs gracie             # needs VERCEL_AI_GATEWAY_API_KEY in the environment
 ```
 
 - **Inputs:** the prompt, the photos, the candidate count (3) and the $5 cap are in `art/gracie/turnaround.json`. Its prompt now asks for the bible's character look for the next run; the prompt c1 to c3 were made with is recorded per call in `turnaround-candidates/provenance.json`.

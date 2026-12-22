@@ -12,14 +12,14 @@
 // before it is made; a call that would pass the cap is refused. The ledger <out>/provenance.json records every
 // call: provider, model, route, endpoint, parameters, input hashes, the reservation and the measured cost,
 // provider terms and the output grant, and the sha256 of every file written. A failed call keeps its
-// reservation, because the provider may still have charged it. The key comes from AI_GATEWAY_API_KEY and is never
+// reservation, because the provider may still have charged it. The key comes from VERCEL_AI_GATEWAY_API_KEY and is never
 // printed. Nothing here picks: the pick is the owner's.
 //
 // Each call's cost is the one the gateway reports for that generation: providerMetadata.gateway.cost in the answer,
 // else the gateway's generation record (the AI SDK's getGenerationInfo, from the pinned Assetgrove's locked install). There is no credit-balance difference. When
 // no exact cost can be read, the call's reservation stays its committed cost: a call is never recorded as free, so the
 // run's cap holds. In a Pendulum worker (PENDULUM_GATEWAY_URL set) the call goes through Pendulum's metering relay with
-// the relay token in AI_GATEWAY_API_KEY.
+// the relay token in VERCEL_AI_GATEWAY_API_KEY.
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -188,8 +188,8 @@ async function main(argv) {
       `the request is ${(bodyBytes / 1048576).toFixed(1)} MB, over the 128 MB Pendulum's gateway relay takes for an image edit: use smaller reference photos, or run this in the owner's session`,
     );
 
-  const token = process.env.AI_GATEWAY_API_KEY;
-  if (!token) throw new Error("AI_GATEWAY_API_KEY is not set");
+  const token = process.env.VERCEL_AI_GATEWAY_API_KEY;
+  if (!token) throw new Error("VERCEL_AI_GATEWAY_API_KEY is not set");
   const save = () => writeFile(ledgerPath, `${JSON.stringify(book, null, 2)}\n`);
   await mkdir(out, { recursive: true });
   for (const candidate of todo) {

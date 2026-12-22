@@ -66,7 +66,7 @@ refused past the cap. `media/provenance.json` records every call (provider, mode
 how it was measured, minutes) and every file's sha256.
 
 ```sh
-node scripts/generate.mjs turnaround                 # GPT-image edit via AI Gateway (AI_GATEWAY_API_KEY): media/turnaround*.png;
+node scripts/generate.mjs turnaround                 # GPT-image edit via AI Gateway (VERCEL_AI_GATEWAY_API_KEY): media/turnaround*.png;
                                                      # refused while media/turnaround.png exists (the approved Stevie)
 node scripts/generate.mjs fal three-quarter-1536     # TRELLIS.2 on fal (FAL_KEY); also `multi`, `three-quarter`
 node scripts/generate.mjs meshy                      # Meshy multi-image-to-3D, then Meshy rigging (MESHY_API_KEY)

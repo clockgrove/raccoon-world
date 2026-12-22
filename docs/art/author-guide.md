@@ -41,14 +41,14 @@ The owner's file looks like this:
 {
   "format": "assetgrove-settings/2",
   "providers": {
-    "vercel-ai-gateway": { "limit": { "kind": "key-budget", "usd": 25, "period": "monthly" } },
+    "vercel-ai-gateway": { "keyEnv": "VERCEL_AI_GATEWAY_API_KEY", "limit": { "kind": "key-budget", "usd": 25, "period": "monthly" } },
     "tripo": { "limit": { "kind": "prepaid", "usd": 20 } }
   }
 }
 ```
 
 - **Limits.** Every paid provider entry declares the spend limit set with the provider itself (`key-budget`, `team-budget`, `project-hard-limit`, `workspace-limit`, `prepaid`, or `unlimited` with `acceptUnlimited: true`). A paid call to an entry without one exits 3 `provider_limit_undeclared`. The provider's own limit is the hard money limit. Assetgrove's caps sit inside it: `caps.runUsd`, `caps.dailyUsd` and `caps.workItemUsd`, defaulting to $5, $10 and $5. `--cap` may only lower the run cap. The ledger is `<stateDir>/spend.jsonl`. When the ledger and the provider's usage disagree, every paid run exits 3 `spend_hold` until the owner acknowledges the hold (`assetgrove settings change --acknowledge-holds <id>`).
-- **Keys.** A key comes from the environment, and only through a configured provider (`keyEnv`, default `AI_GATEWAY_API_KEY` for the gateway). Keep keys out of the agent's shell: register Assetgrove's MCP server at user scope with the key in the server's `env`, as Assetgrove's `docs/keys.md` shows for each harness. Never add a project-scope MCP config for Assetgrove to this repository: Assetgrove treats one as code to review, and a tracked file holding a key stops every paid command (exit 2 `key_tracked`).
+- **Keys.** A key comes from the environment, and only through a configured provider (`keyEnv`; set it to `VERCEL_AI_GATEWAY_API_KEY` for the gateway, the name this repository gives that key). Keep keys out of the agent's shell: register Assetgrove's MCP server at user scope with the key in the server's `env`, as Assetgrove's `docs/keys.md` shows for each harness. Never add a project-scope MCP config for Assetgrove to this repository: Assetgrove treats one as code to review, and a tracked file holding a key stops every paid command (exit 2 `key_tracked`).
 - **Routes and grants.** Roles and routes come only from the settings (`roles.<role>`, `routes.<operation>`), never from a command-line option, a run's options or a plan. Every core default route carries its provider's output grant. A role or route you point at your own model must declare `outputGrant` and `providerTerms`, or `pick` and `write-families` refuse its output (exit 7 `license_refused`).
 - **Proxies.** A paid command exits 2 `settings_invalid` when `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, `NODE_USE_ENV_PROXY`, `NODE_EXTRA_CA_CERTS` or `NODE_TLS_REJECT_UNAUTHORIZED` is set and the settings' `environment.allow` doesn't list it.
 - **No `headless`** in a person's file. Headless settings let `pick`, `write-families` and `apply` run without a person. Only `check`'s throwaway settings use it.

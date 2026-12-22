@@ -103,7 +103,7 @@ const failures = [];
 const fail = (check, message) => failures.push(`${check}: ${message}`);
 const json = async (path) => JSON.parse(await readFile(join(root, path), "utf8"));
 const env = { ...process.env, NODE_NO_WARNINGS: "1" };
-delete env.AI_GATEWAY_API_KEY; // no paid call can be made, whatever the caller's environment holds
+delete env.VERCEL_AI_GATEWAY_API_KEY; // no paid call can be made, whatever the caller's environment holds
 // Assetgrove refuses a paid command (scripted ones included) when a proxy or TLS override is set and
 // its settings do not allow it; the proof needs neither.
 for (const name of ["NODE_EXTRA_CA_CERTS", "NODE_TLS_REJECT_UNAUTHORIZED", "NODE_USE_ENV_PROXY", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"])

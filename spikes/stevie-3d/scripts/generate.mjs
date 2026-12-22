@@ -187,7 +187,7 @@ async function turnaround() {
     throw new Error(
       `refused: media/${turnaroundFile()} is the owner-approved Stevie reference; move it aside deliberately to regenerate`,
     );
-  const token = key("AI_GATEWAY_API_KEY");
+  const token = key("VERCEL_AI_GATEWAY_API_KEY");
   const sheet = await readFile(SHEET);
   const parameters = { size: "1536x1024", quality: "high", n: 1, prompt: TURNAROUND_PROMPT };
   return call(
@@ -706,7 +706,7 @@ async function recordRoles(names) {
       },
       async () => {
         const gateway = createGateway({
-          apiKey: key("AI_GATEWAY_API_KEY"),
+          apiKey: key("VERCEL_AI_GATEWAY_API_KEY"),
           ...(process.env.AI_GATEWAY_BASE_URL ? { baseURL: process.env.AI_GATEWAY_BASE_URL } : {}),
         });
         let generated;
