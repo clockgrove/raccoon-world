@@ -222,6 +222,39 @@
           "idleMs": 10000,
           "totalMs": 60000
         }
+      },
+      {
+        "alias": "grove.close-call",
+        "policyVersion": "grove.close-call@1",
+        "routes": [
+          {
+            "id": "vercel-ai-gateway/claude-opus-5.5",
+            "provider": "vercel-ai-gateway",
+            "model": "anthropic/claude-opus-5.5",
+            "credential": "AI_GATEWAY_API_KEY",
+            "priceUsdPerMTok": {
+              "input": 4,
+              "output": 20
+            }
+          },
+          {
+            "id": "anthropic/claude-opus-5-5",
+            "provider": "anthropic",
+            "model": "claude-opus-5-5",
+            "credential": "ANTHROPIC_API_KEY",
+            "priceUsdPerMTok": {
+              "input": 4,
+              "output": 20
+            }
+          }
+        ],
+        "maxInputTokens": 4000,
+        "maxOutputTokens": 256,
+        "timeouts": {
+          "firstByteMs": 15000,
+          "idleMs": 10000,
+          "totalMs": 30000
+        }
       }
     ],
     "sceneLabel": "yard"
