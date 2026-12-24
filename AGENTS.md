@@ -18,6 +18,7 @@ Raccoon World is a public repository: one world built on the Clockgrove platform
 - **Every asset carries provenance.** Generated art is MIT as Clockgrove work and is tagged AI-generated (IPTC Digital Source Type). Approval is human.
 - **Media goes in Git LFS:** `.gitattributes` decides what's stored there.
 - **Never imitate a specific existing game, studio or living artist.** Describe the look in plain visual terms.
+- **No shared lists.** A change adds no entry to a file that unrelated changes also add to when the item can carry it itself. A list that must exist is sorted and checked against what it lists.
 
 ## Dependencies
 
