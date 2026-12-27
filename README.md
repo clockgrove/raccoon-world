@@ -1,3 +1,5 @@
+<img src="assets/icon.png" width="120" height="120" alt="A smiling raccoon with a leaf on its head">
+
 # Raccoon World
 
 Raccoon World is the first world built on [Clockgrove](https://github.com/clockgrove/clockgrove), the platform for persistent, living worlds. It's a quiet Pacific Northwest garden at dusk, where a household of raccoons (Stevie, Juniper and the kits) live their routines, react to rain and night, and learn. You can observe them, talk to Stevie, and trace why anything happened.
