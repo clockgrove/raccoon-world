@@ -4,8 +4,7 @@
 allowBuilds:
   esbuild: false
   workerd: false
-# pnpm writes this entry when a Clockgrove version younger than its one-day minimumReleaseAge is chosen
-# explicitly (#235: use the newest published Clockgrove). It names only that version, and it can go
-# once the version is a day old or is replaced.
+# Clockgrove's own packages skip pnpm's one-day wait for new releases; everyone else's keep it.
 minimumReleaseAgeExclude:
-  - clockgrove@0.75.0
+  - clockgrove
+  - "@clockgrove/*"
