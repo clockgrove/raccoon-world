@@ -2,6 +2,9 @@
 
 # Raccoon World
 
+[![CI](https://github.com/clockgrove/raccoon-world/actions/workflows/ci.yml/badge.svg)](https://github.com/clockgrove/raccoon-world/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 Raccoon World is the first world built on [Clockgrove](https://github.com/clockgrove/clockgrove), the platform for persistent, living worlds. It's a quiet Pacific Northwest garden at dusk, where a household of raccoons (Stevie, Juniper and the kits) live their routines, react to rain and night, and learn. You can observe them, talk to Stevie, and trace why anything happened.
 
 This repository holds everything specific to Raccoon World:
