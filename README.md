@@ -40,7 +40,7 @@ pnpm check
 
 `pnpm check` ([`scripts/check-world.mjs`](scripts/check-world.mjs)) runs `clockgrove pack check --pack worlds/raccoons`, which validates and builds the pack and runs every scenario in Node and in real workerd against its golden, then checks `worlds/raccoons/presentation.json` against the manifests in `assets/manifests`: the published check leaves asset files to the world ([docs/adr/presentation-binding-check.md](docs/adr/presentation-binding-check.md)). A golden mismatch writes `<scenario>.actual.json` beside the golden for review; Git ignores it.
 
-`pnpm slice` draws the 3D visual ceiling's and the quality lab's journeys on a software GPU (it installs Playwright's Chromium when missing); CI runs it in the merge queue.
+`pnpm slice` draws the 3D visual ceiling's and the quality lab's journeys on a software GPU (it installs Playwright's Chromium when missing); CI runs it every day, and in the merge queue when a change touches it.
 
 ### Moving to a new Clockgrove version
 
