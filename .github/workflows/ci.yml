@@ -66,28 +66,23 @@ jobs:
       - name: Check the world pack against Clockgrove
         run: corepack pnpm check
 
-      # The slice takes about 20 of the job's 28 minutes on the software GPU, so it runs where it
-      # decides what lands: in the merge queue, on the exact commit that will be main, and in the daily
-      # and manual runs. A pull request skips it: the queue draws the same slice on the commit that
-      # lands, and a red there sends the PR back (Pendulum gives its PRs a fix pass for it). To see the
-      # slice on a branch before queueing, run this workflow by hand on it (workflow_dispatch).
-      # In the queue, a change made only of reference images and Markdown can't change what it draws,
-      # so it skips; anything else, and any model under references/stevie/77-3d or
-      # references/ceiling-3d, runs it.
-      - name: Decide whether the change can affect the 3D slice
+      # The slice takes about 25 minutes on the software GPU, and long tests don't hold up a merge: the
+      # daily run draws it on main, and a red there is found the same day. The merge queue draws it only
+      # for a change to the slice itself: its code, or the models, textures and pictures it loads. A pull
+      # request skips it. To see the slice on any branch, run this workflow by hand on it
+      # (workflow_dispatch).
+      - name: Decide whether this run draws the 3D slice
         id: slice
         env:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.event.merge_group.base_sha }}
         run: |
-          if [ "$EVENT" = pull_request ]; then echo "run=false" >> "$GITHUB_OUTPUT"; echo "Pull requests skip the slice: the merge queue draws it on the commit that lands."; exit 0; fi
+          if [ "$EVENT" = pull_request ]; then echo "run=false" >> "$GITHUB_OUTPUT"; echo "Pull requests skip the slice."; exit 0; fi
           if [ "$EVENT" != merge_group ] || [ -z "$BASE" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           git fetch -q --depth=1 --no-tags origin "$BASE"
           changed=$(git diff --name-only "$BASE" HEAD)
           printf '%s\n' "$changed"
-          other=$(printf '%s\n' "$changed" | grep -vE '^(references|docs)/.*\.(png|jpe?g|webp|md)$' || true)
-          models=$(printf '%s\n' "$changed" | grep -E '^references/(stevie/77-3d|ceiling-3d)/' || true)
-          if [ -z "$changed" ] || [ -n "$other$models" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; echo "Only reference images and Markdown changed: the slice is skipped."; fi
+          if printf '%s\n' "$changed" | grep -qE '^(spikes|assets/models)/|^references/(stevie/77-3d|ceiling-3d|web-media)/|^docs/design/reference/raccoon-world-reference\.png$'; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; echo "Nothing the slice draws changed: the daily run draws it."; fi
 
       - name: Draw the 3D ceiling's and the quality lab's slices on both backends (software GPU)
         if: steps.slice.outputs.run == 'true'
