@@ -17,7 +17,7 @@ The engine, runtime and tools live in Clockgrove. Assets are generated with [Ass
 
 ## Status
 
-Pre-1.0. The world's content was copied here from [clockgrove/clockgrove at 86d706858f5710c7c5221212a94e26cc595cfc7f](https://github.com/clockgrove/clockgrove/tree/86d706858f5710c7c5221212a94e26cc595cfc7f) (raccoon-world#1), keeping the same paths, so that commit is the history for every file that came from there. It was a plain copy, not a history rewrite: Clockgrove stores its PNGs in Git, this repository stores them in Git LFS, and a rewrite would have mixed the two. Clockgrove deletes its copies once its own tests run on its neutral fixture world.
+Pre-1.0. The earlier history of files that began in Clockgrove is at [clockgrove/clockgrove@86d7068](https://github.com/clockgrove/clockgrove/tree/86d706858f5710c7c5221212a94e26cc595cfc7f).
 
 What's here:
 - `worlds/raccoons`: the world pack (actors, archetypes, rules, scenarios, goldens, long runs, the placeholder-art generator);
