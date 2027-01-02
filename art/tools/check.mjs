@@ -972,13 +972,17 @@ async function checkModel3d() {
 
     // A grant the profile can't accept (a free-plan CC BY model) is refused with exit 7, nothing written.
     // The grant is a route in a second throwaway settings file (routes come only from settings); the
-    // same provider and model as the default keep the rest of the default route. Round 2: the request
+    // same provider and model as the default, read from the run above, keep the rest of the default
+    // route (the way its models face among it). Round 2: the request
     // digest ignores settings, so round 1 would return the paid-plan run above.
     const freePlan = { license: "CC-BY-4.0", plan: "free", commercial: true, relabel: false, attribution: "3D model generated with Meshy (meshy.ai)" };
     const freeTarget = await mkdtemp(join(tmpdir(), "raccoon-world-free-"));
     await approve({ script: join(root, "art/proof/model3d-provider.mjs"), profile: PROFILE, target: freeTarget });
+    const MADE = "scripted:model3d:";
+    const defaultModel = provenance.calls.find(({ route }) => route.startsWith(MADE))?.route.slice(MADE.length);
+    if (!defaultModel) fail("model3d", "the paid-plan run records no 3D model call");
     const freeSettings = await writeSettings(join(settingsDir, "free-plan-settings.json"), {
-      model3d: { provider: "scripted", model: "tripo/v2.5-20250123", outputGrant: freePlan },
+      model3d: { provider: "scripted", model: defaultModel, outputGrant: freePlan },
     });
     const freeEnv = { ASSETGROVE_CONFIG: freeSettings };
     const free = await assetgrove(["stage", ...scripted, "--round", "2"], freeEnv);
