@@ -579,10 +579,10 @@
     "provenance": {
       "prompt": "{{provenance.prompt}}",
       "references": "{{provenance.referenceHashes}}",
-      "model": "{{provenance.calls.0.model}}",
+      "model": "{{maker.model?}}",
       "provider": "{{profile.provider}}",
-      "route": "{{provenance.calls.0.route}}",
-      "providerTermsVersion": "{{provenance.calls.0.providerTerms}}",
+      "route": "{{maker.route?}}",
+      "providerTermsVersion": "{{maker.providerTerms?}}",
       "outputGrant": "{{provenance.outputGrant}}",
       "digitalSourceType": "{{provenance.digitalSourceType}}"
     },
