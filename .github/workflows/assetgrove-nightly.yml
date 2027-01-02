@@ -19,6 +19,9 @@ permissions:
   contents: read
   issues: write
 
+env:
+  COREPACK_ENABLE_DOWNLOAD_PROMPT: "0" # Corepack fetches package.json's pnpm without asking
+
 jobs:
   nightly:
     runs-on: ubuntu-26.04
@@ -35,6 +38,10 @@ jobs:
         with:
           node-version: 26.15.0
           package-manager-cache: false
+
+      # The art check loads this repository's own packages (`three`), as ci.yml installs them.
+      - name: Install the locked dependencies
+        run: corepack pnpm install --frozen-lockfile
 
       - name: Point the Assetgrove pin at Assetgrove's main (this runner only)
         id: pin
